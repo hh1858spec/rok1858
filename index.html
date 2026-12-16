@@ -1,12 +1,298 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzptuoyOYRthHLYt4-sw_Wt1tM-PwzcJJsBPmOAO0RWt-K8p6pP-HUprpkTvJdPlYw/exec">
-  <title>RoK #1858 — Переход на портал</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoK #1858 — Портал снаряжения</title>
+<style>
+body{background:#0b0f19;color:#f1f5f9;font-family:system-ui,sans-serif;padding:14px;margin:0}
+.box{max-width:920px;margin:0 auto}
+.card{background:#141c2e;border:1px solid #2a3650;border-radius:12px;padding:14px;margin-bottom:12px}
+input,select,textarea{width:100%;background:#0a0f1c;border:1px solid #2a3650;color:#fff;padding:9px;border-radius:8px;margin:4px 0 8px;box-sizing:border-box}
+label{font-size:12px;color:#94a3b8;display:block}
+.btn{background:#2563eb;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;margin:4px 4px 0 0}
+.gold{background:#f59e0b;color:#000}
+.green{background:#059669}
+.gray{background:#334155}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:650px){.g2,.g3{grid-template-columns:1fr}}
+.uz{border:1px dashed #f59e0b;padding:8px;border-radius:8px;text-align:center;font-size:12px}
+.uz img{max-width:100%;max-height:130px;margin-top:6px;border-radius:4px}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #2a3650;padding:8px 6px;text-align:left}
+.msg{background:#1e3a8a;padding:9px;border-radius:8px;font-size:13px;margin-top:8px}
+</style>
 </head>
-<body style="background:#0b0f19;color:#fff;font-family:sans-serif;text-align:center;padding:40px;">
-  <p>Перенаправление на портал альянса #1858...</p>
-  <a href="https://script.google.com/macros/s/AKfycbzptuoyOYRthHLYt4-sw_Wt1tM-PwzcJJsBPmOAO0RWt-K8p6pP-HUprpkTvJdPlYw/exec" style="color:#fcd34d;">Нажмите сюда, если переход не сработал</a>
-</body>
-</html>
+<body>
+<div class="box">
+  <div id="vLogin" class="card" style="max-width:400px;margin:30px auto">
+    <h2 style="margin-top:0">Портал альянса #1858</h2>
+    <label>Код доступа</label>
+    <input type="password" id="inPass" placeholder="1858 или пароль офицера">
+    <label>ID губернатора</label>
+    <input type="text" id="inId" placeholder="Например: 17164841">
+    <button class="btn gold" style="width:100%" onclick="login()">Войти</button>
+    <div id="mLogin" class="msg hide"></div>
+  </div>
+
+  <div id="vApp" class="hide">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+      <div><b id="lblRole"></b> | <span id="lblUser"></span></div>
+      <div>
+        <button class="btn gray" onclick="sync(1)">Обновить</button>
+        <button class="btn gray" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <button class="btn gold" onclick="tab('p1')">Моя анкета (5 маршей)</button>
+      <button class="btn gray" onclick="tab('p2')">Рейтинг</button>
+      <button class="btn gray hide" id="bOff" onclick="tab('p3')">Панель Офицера</button>
+    </div>
+
+    <div id="p1">
+      <div class="card">
+        <div class="g3">
+          <div><label>ID</label><input id="uId" readonly></div>
+          <div><label>Ник в игре</label><input id="uNick" oninput="calc()"></div>
+          <div><label>Мощь (млн)</label><input type="number" step="0.1" id="uPow" oninput="calc()"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>Баллы: <b id="uPts" style="color:#fcd34d;font-size:18px">0</b></div>
+          <button class="btn green" id="bSave" onclick="save()">Сохранить в облако</button>
+        </div>
+        <div id="mSave" class="msg hide"></div>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <div id="p2" class="hide">
+      <div class="card">
+        <button class="btn" style="float:right" onclick="csv()">Скачать CSV</button>
+        <h3 style="margin-top:0">Рейтинг #1858</h3>
+        <table><thead><tr><th>#</th><th>Игрок</th><th>Мощь</th><th>Марши</th><th>Баллы</th></tr></thead><tbody id="tRank"></tbody></table>
+      </div>
+    </div>
+
+    <div id="p3" class="hide">
+      <div class="card">
+        <h3 style="margin-top:0">Ссылка Google Apps Script (/exec)</h3>
+        <input id="cUrl">
+        <button class="btn" onclick="setUrl()">Сохранить и проверить</button>
+        <a id="aSheet" class="btn gray hide" target="_blank" style="text-decoration:none">Открыть таблицу</a>
+        <div id="mOff" class="msg hide"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Коды доступа</h3>
+        <div class="g2">
+          <div><label>Игроки</label><input id="cP1"></div>
+          <div><label>Офицеры</label><input id="cP2"></div>
+        </div>
+        <button class="btn gold" onclick="setCodes()">Сохранить коды</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var API_URL = "https://google.com";
+var S = {
+  url: localStorage.getItem("r_url_v2") || API_URL,
+  codes: JSON.parse(localStorage.getItem("r_codes_v2") || '{"alliance":"1858","officer":"admin1858"}'),
+  db: JSON.parse(localStorage.getItem("r_db_v2") || "{}"),
+  id: "", role: "player"
+};
+
+function mkMarches() {
+  var a = new Array();
+  for (var i = 0; i < 5; i++) a.push({pair:"",troopType:"Кавалерия",critCount:0,iconicTotal:0,formation:"Клин",inscriptionTier:"Без редких надписей",inscriptionsNote:"",troopStatsSummary:"",pairImg:"",gearImg:"",armamentImg:""});
+  return a;
+}
+function store() {
+  localStorage.setItem("r_url_v2", S.url);
+  localStorage.setItem("r_codes_v2", JSON.stringify(S.codes));
+  localStorage.setItem("r_db_v2", JSON.stringify(S.db));
+}
+function note(id, txt) {
+  var e = document.getElementById(id);
+  e.textContent = txt;
+  e.classList.remove("hide");
+}
+function sync(al) {
+  if (!S.url) return;
+  fetch(S.url + "?action=getAll").then(function(r){return r.json()}).then(function(d){
+    if (d && d.status === "ok") {
+      if (d.players) Object.assign(S.db, d.players);
+      if (d.authCodes) S.codes = d.authCodes;
+      if (d.spreadsheetUrl) { var a = document.getElementById("aSheet"); a.href = d.spreadsheetUrl; a.classList.remove("hide"); }
+      store();
+      if (S.id) { drawForm(); drawRank(); }
+      if (al) note("mOff", "Облако подключено!");
+    }
+  }).catch(function(e){ if (al) note("mOff", "Ошибка: " + e.message); });
+}
+function login() {
+  var p = document.getElementById("inPass").value.trim();
+  var id = document.getElementById("inId").value.trim();
+  if (!id) return note("mLogin", "Введите ID губернатора!");
+  if (p === S.codes.officer) S.role = "officer";
+  else if (p === S.codes.alliance) S.role = "player";
+  else return note("mLogin", "Неверный код доступа!");
+  S.id = id;
+  if (!S.db[id]) S.db[id] = {id:id, nick:"", power:0, marches:mkMarches()};
+  store();
+  document.getElementById("vLogin").classList.add("hide");
+  document.getElementById("vApp").classList.remove("hide");
+  document.getElementById("lblRole").textContent = S.role === "officer" ? "ОФИЦЕР" : "ИГРОК";
+  document.getElementById("bOff").classList.toggle("hide", S.role !== "officer");
+  if (S.role === "officer") {
+    document.getElementById("cUrl").value = S.url;
+    document.getElementById("cP1").value = S.codes.alliance;
+    document.getElementById("cP2").value = S.codes.officer;
+  }
+  drawForm(); drawRank();
+}
+function logout() {
+  S.id = "";
+  document.getElementById("vApp").classList.add("hide");
+  document.getElementById("vLogin").classList.remove("hide");
+}
+function tab(t) {
+  document.getElementById("p1").classList.toggle("hide", t !== "p1");
+  document.getElementById("p2").classList.toggle("hide", t !== "p2");
+  document.getElementById("p3").classList.toggle("hide", t !== "p3");
+  if (t === "p2") drawRank();
+}
+function pts(p) {
+  var s = (Number(p.power) || 0) * 1.5;
+  var ms = p.marches || new Array();
+  for (var i = 0; i < ms.length; i++) {
+    var m = ms[i];
+    if (m.pair && m.pair.trim()) {
+      s += 100 + (Number(m.critCount)||0)*35 + (Number(m.iconicTotal)||0)*12;
+      if (m.inscriptionTier === "Обычные / 1 редкая") s += 25;
+      if (m.inscriptionTier === "2+ редких надписи") s += 60;
+      if (m.inscriptionTier === "Уникальная / 2+ редких (Посвящение)") s += 120;
+    }
+  }
+  return Math.round(s);
+}
+function calc() {
+  var p = S.db[S.id];
+  p.nick = document.getElementById("uNick").value.trim();
+  p.power = Number(document.getElementById("uPow").value) || 0;
+  document.getElementById("uPts").textContent = pts(p);
+}
+function opt(v, c) { return '<option value="'+v+'"'+(v===c?' selected':'')+'>'+v+'</option>'; }
+function esc(s) { return String(s||"").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+function drawForm() {
+  var p = S.db[S.id];
+  document.getElementById("lblUser").textContent = (p.nick||"Игрок") + " (" + p.id + ")";
+  document.getElementById("uId").value = p.id;
+  document.getElementById("uNick").value = p.nick || "";
+  document.getElementById("uPow").value = p.power || "";
+  var box = document.getElementById("list");
+  box.innerHTML = "";
+  for (var i = 0; i < 5; i++) {
+    var m = p.marches[i] || mkMarches()[0];
+    var d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="color:#fcd34d">Марш #'+(i+1)+'</b>' +
+        '<button class="btn" id="sb_'+i+'" onclick="scan('+i+')">ИИ-скан скринов</button>' +
+      '</div>' +
+      '<div id="sm_'+i+'" class="msg hide"></div>' +
+      '<div class="g3">' +
+        '<div class="uz">1. Связка марша<input type="file" accept="image/*" onchange="up('+i+',\'pairImg\',this)">'+(m.pairImg?'<img src="'+m.pairImg+'">':'')+'</div>' +
+        '<div class="uz">2. Снаряжение<input type="file" accept="image/*" onchange="up('+i+',\'gearImg\',this)">'+(m.gearImg?'<img src="'+m.gearImg+'">':'')+'</div>' +
+        '<div class="uz">3. Строй/Посвящения<input type="file" accept="image/*" onchange="up('+i+',\'armamentImg\',this)">'+(m.armamentImg?'<img src="'+m.armamentImg+'">':'')+'</div>' +
+      '</div>' +
+      '<div class="g2">' +
+        '<div><label>Связка командиров</label><input value="'+esc(m.pair)+'" onchange="setM('+i+',\'pair\',this.value)"></div>' +
+        '<div><label>Род войск</label><select onchange="setM('+i+',\'troopType\',this.value)">'+opt("Кавалерия",m.troopType)+opt("Пехота",m.troopType)+opt("Лучники",m.troopType)+opt("Лидерство",m.troopType)+'</select></div>' +
+      '</div>' +
+      '<div class="g3">' +
+        '<div><label>Криты (0-8)</label><input type="number" value="'+(m.critCount||0)+'" onchange="setM('+i+',\'critCount\',Number(this.value))"></div>' +
+        '<div><label>Культ (0-40)</label><input type="number" value="'+(m.iconicTotal||0)+'" onchange="setM('+i+',\'iconicTotal\',Number(this.value))"></div>' +
+        '<div><label>Формация</label><select onchange="setM('+i+',\'formation\',this.value)">'+opt("Клин",m.formation)+opt("Дельта",m.formation)+opt("Клещи",m.formation)+opt("Арка",m.formation)+opt("Пустотелый квадрат",m.formation)+'</select></div>' +
+      '</div>' +
+      '<div class="g2">' +
+        '<div><label>Посвящения</label><select onchange="setM('+i+',\'inscriptionTier\',this.value)">'+opt("Без редких надписей",m.inscriptionTier)+opt("Обычные / 1 редкая",m.inscriptionTier)+opt("2+ редких надписи",m.inscriptionTier)+opt("Уникальная / 2+ редких (Посвящение)",m.inscriptionTier)+'</select></div>' +
+        '<div><label>Заметка</label><input value="'+esc(m.inscriptionsNote)+'" onchange="setM('+i+',\'inscriptionsNote\',this.value)"></div>' +
+      '</div>' +
+      '<label>Суммарные статы строя по родам войск</label><textarea rows="2" onchange="setM('+i+',\'troopStatsSummary\',this.value)">'+esc(m.troopStatsSummary)+'</textarea>';
+    box.appendChild(d);
+  }
+  calc();
+}
+function setM(i, k, v) { S.db[S.id].marches[i][k] = v; store(); calc(); }
+function up(i, f, el) {
+  if (!el.files || !el.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement("canvas"), mx = 1000, w = img.width, h = img.height;
+      if (w > mx || h > mx) { if (w > h) { h = Math.round(h*mx/w); w = mx; } else { w = Math.round(w*mx/h); h = mx; } }
+      c.width = w; c.height = h; c.getContext("2d").drawImage(img,0,0,w,h);
+      S.db[S.id].marches[i][f] = c.toDataURL("image/jpeg", 0.75);
+      store(); drawForm();
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(el.files[0]);
+}
+function scan(i) {
+  var m = S.db[S.id].marches[i];
+  var imgs = new Array(m.pairImg, m.gearImg, m.armamentImg).filter(function(x){return x && x.indexOf("data:image")===0});
+  if (!imgs.length) return note("sm_"+i, "Загрузите хотя бы 1 скрин!");
+  var b = document.getElementById("sb_"+i); b.disabled = true; b.textContent = "Анализ...";
+  fetch(S.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"analyzeImages", images:imgs})})
+  .then(function(r){return r.json()}).then(function(res){
+    b.disabled = false; b.textContent = "ИИ-скан скринов";
+    if (res && res.status === "ok" && res.data) { Object.assign(m, res.data); store(); drawForm(); note("sm_"+i, "Распознано!"); }
+    else note("sm_"+i, "Ошибка: " + (res.message || ""));
+  }).catch(function(e){ b.disabled = false; b.textContent = "ИИ-скан скринов"; note("sm_"+i, "Сбой сети: " + e.message); });
+}
+function save() {
+  calc(); store();
+  var b = document.getElementById("bSave"); b.disabled = true;
+  fetch(S.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"savePlayer", player:S.db[S.id]})})
+  .then(function(r){return r.json()}).then(function(res){
+    b.disabled = false;
+    if (res && res.status === "ok") { if (res.player) S.db[S.id] = res.player; store(); drawForm(); note("mSave", "Сохранено в облако!"); }
+    else note("mSave", "Ошибка: " + (res.message || ""));
+  }).catch(function(e){ b.disabled = false; note("mSave", "Ошибка сети: " + e.message); });
+}
+function drawRank() {
+  var arr = Object.keys(S.db).map(function(id){return {p:S.db[id], s:pts(S.db[id])}}).sort(function(a,b){return b.s-a.s});
+  var tb = document.getElementById("tRank"); tb.innerHTML = "";
+  for (var i = 0; i < arr.length; i++) {
+    var pl = arr[i].p, c = 0, ms = pl.marches || new Array();
+    for (var j = 0; j < ms.length; j++) if (ms[j].pair) c++;
+    tb.innerHTML += '<tr><td>'+(i+1)+'</td><td><b>'+esc(pl.nick||"Без ника")+'</b> ('+esc(pl.id)+')</td><td>'+(pl.power||0)+'M</td><td>'+c+'/5</td><td><b>'+arr[i].s+'</b></td></tr>';
+  }
+}
+function setUrl() { S.url = document.getElementById("cUrl").value.trim(); store(); sync(1); }
+function setCodes() {
+S.codes.alliance = document.getElementById("cP1").value.trim() || "1858";
+S.codes.officer = document.getElementById("cP2").value.trim() || "admin1858";
+store();
+fetch(S.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"savePlayer", player:S.db[S.id], authCodes:S.codes})});
+note("mOff", "Пароли сохранены!");
+}
+function csv() {
+var rows = new Array(new Array("Место","ID","Ник","Мощь","Баллы","Марши"));
+var arr = Object.keys(S.db).map(function(id){return {p:S.db[id], s:pts(S.db[id])}}).sort(function(a,b){return b.s-a.s});
+for (var i = 0; i < arr.length; i++) {
+var it = arr[i], ml = new Array(), ms = it.p.marches || new Array();
+for (var j = 0; j < ms.length; j++) if (ms[j].pair) ml.push(ms[j].pair + " [" + (ms[j].troopStatsSummary||"") + "]");
+rows.push(new Array(i+1, it.p.id, it.p.nick, it.p.power, it.s, ml.join(" | ")));
+}
+var a = document.createElement("a");
+a.href = URL.createObjectURL(new Blob(new Array("\uFEFF" + rows.map(function(r){return r.join(";")}).join("\n")), {type:"text/csv;charset=utf-8;"}));
+a.download = "RoK_1858.csv"; a.click();
+}
+sync(0);
