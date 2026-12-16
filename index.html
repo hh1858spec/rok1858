@@ -305,3 +305,123 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "analyzeImages", images: imgs })
     }).then(function(r) { return r.json(); }).then(function(res) {
+btn.disabled = false; btn.textContent = "Распознать по скринам (ИИ)";
+if (res && res.status === "ok" && res.data) {
+Object.assign(m, res.data);
+saveLocal();
+renderForm();
+showNote("scanMsg_" + idx, "Готово! Проверьте поля и сохраните анкету.");
+} else {
+showNote("scanMsg_" + idx, "Ошибка: " + (res.message || "сбой ИИ"));
+}
+}).catch(function(e) {
+btn.disabled = false; btn.textContent = "Распознать по скринам (ИИ)";
+showNote("scanMsg_" + idx, "Ошибка сети: " + e.message);
+});
+}
+function saveProfile() {
+refreshScore();
+saveLocal();
+if (!appState.url) return showNote("saveMsg", "Сохранено локально (укажите URL скрипта для облака).");
+var btn = document.getElementById("btnSave");
+btn.disabled = true;
+fetch(appState.url, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({ action: "savePlayer", player: appState.players[appState.uid] })
+}).then(function(r) { return r.json(); }).then(function(res) {
+btn.disabled = false;
+if (res && res.status === "ok") {
+if (res.player) appState.players[appState.uid] = res.player;
+saveLocal();
+renderForm();
+showNote("saveMsg", "Сохранено в Google Таблицу и на Диск!");
+} else showNote("saveMsg", "Ошибка: " + (res.message || ""));
+}).catch(function(e) { btn.disabled = false; showNote("saveMsg", "Ошибка сети: " + e.message); });
+}
+function renderRank() {
+var arr = Object.keys(appState.players).map(function(id) {
+return { p: appState.players[id], pts: calcPts(appState.players[id]) };
+}).sort(function(a, b) { return b.pts - a.pts; });
+var tb = document.getElementById("rankBody");
+tb.innerHTML = "";
+arr.forEach(function(item, idx) {
+var pl = item.p, cnt = 0, pics = 0;
+(pl.marches || []).forEach(function(m) {
+if (m.pair) cnt++;
+if (m.pairImg) pics++; if (m.gearImg) pics++; if (m.armamentImg) pics++;
+});
+var tr = document.createElement("tr");
+tr.innerHTML =
+'' + (idx + 1) + '' +
+'' + esc(pl.nick || "Без ника") + ' (' + esc(pl.id) + ')' +
+'' + (pl.power || 0) + 'M' +
+'' + cnt + '/5' +
+'' + item.pts + '' +
+'' + (pics ? 'Фото (' + pics + ')' : '-') + '';
+tb.appendChild(tr);
+});
+}
+function viewPics(id) {
+var p = appState.players[id];
+document.getElementById("mTitle").textContent = (p.nick || id) + " — Сборки";
+var body = document.getElementById("mBody");
+body.innerHTML = "";
+(p.marches || []).forEach(function(m, i) {
+if (!m.pair && !m.pairImg && !m.gearImg && !m.armamentImg) return;
+var d = document.createElement("div");
+d.className = "card";
+d.innerHTML =
+'Марш #' + (i + 1) + ': ' + esc(m.pair) + ' (' + esc(m.troopType) + ')' +
+'Крит: ' + m.critCount + ' | Культ: ' + m.iconicTotal + ' | ' + esc(m.formation) + ' | ' + esc(m.inscriptionTier) + '' +
+(m.troopStatsSummary ? 'Статы строя: ' + esc(m.troopStatsSummary) + '' : '') +
+'' +
+(m.pairImg ? '' : '') +
+(m.gearImg ? '' : '') +
+(m.armamentImg ? '' : '') +
+'';
+body.appendChild(d);
+});
+document.getElementById("modalBox").classList.remove("hidden");
+}
+function applyUrl() {
+appState.url = document.getElementById("cfgUrl").value.trim();
+saveLocal();
+loadCloud(true);
+}
+function saveCodes() {
+appState.codes.alliance = document.getElementById("cfgCodeP").value.trim() || "1858";
+appState.codes.officer = document.getElementById("cfgCodeO").value.trim() || "admin1858";
+saveLocal();
+if (appState.url) {
+fetch(appState.url, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({ action: "savePlayer", player: appState.players[appState.uid], authCodes: appState.codes })
+});
+}
+showNote("offMsg", "Новые коды доступа сохранены!");
+}
+function downloadCsv() {
+var rows = [["Место", "ID", "Ник", "Мощь", "Баллы", "Марши и статы строя"]];
+Object.keys(appState.players).map(function(id) {
+return { p: appState.players[id], pts: calcPts(appState.players[id]) };
+}).sort(function(a, b) { return b.pts - a.pts; }).forEach(function(it, idx) {
+var mText = (it.p.marches || []).filter(function(m) { return m.pair; }).map(function(m) {
+return m.pair + " [" + m.troopStatsSummary + "]";
+}).join(" | ");
+rows.push([idx + 1, it.p.id, it.p.nick, it.p.power, it.pts, mText]);
+});
+var csv = "\uFEFF" + rows.map(function(r) { return r.join(";"); }).join("\n");
+var a = document.createElement("a");
+a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+a.download = "RoK_1858.csv";
+a.click();
+}
+function showNote(id, txt) {
+var el = document.getElementById(id);
+if (!el) return;
+el.textContent = txt;
+el.classList.remove("hidden");
+}
+loadCloud(false);
