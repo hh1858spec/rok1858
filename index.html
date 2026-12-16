@@ -1,298 +1,898 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RoK #1858 — Портал снаряжения</title>
-<style>
-body{background:#0b0f19;color:#f1f5f9;font-family:system-ui,sans-serif;padding:14px;margin:0}
-.box{max-width:920px;margin:0 auto}
-.card{background:#141c2e;border:1px solid #2a3650;border-radius:12px;padding:14px;margin-bottom:12px}
-input,select,textarea{width:100%;background:#0a0f1c;border:1px solid #2a3650;color:#fff;padding:9px;border-radius:8px;margin:4px 0 8px;box-sizing:border-box}
-label{font-size:12px;color:#94a3b8;display:block}
-.btn{background:#2563eb;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;margin:4px 4px 0 0}
-.gold{background:#f59e0b;color:#000}
-.green{background:#059669}
-.gray{background:#334155}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:650px){.g2,.g3{grid-template-columns:1fr}}
-.uz{border:1px dashed #f59e0b;padding:8px;border-radius:8px;text-align:center;font-size:12px}
-.uz img{max-width:100%;max-height:130px;margin-top:6px;border-radius:4px}
-.hide{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{border-bottom:1px solid #2a3650;padding:8px 6px;text-align:left}
-.msg{background:#1e3a8a;padding:9px;border-radius:8px;font-size:13px;margin-top:8px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RoK #1858 — Портал снаряжения и рейтинг альянса</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: rgba(20, 28, 46, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top, #17223b 0%, #0b0f19 75%); color: var(--text); min-height: 100vh; padding: 14px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(12px); }
+    h1, h2, h3 { color: #fff; font-weight: 700; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(245, 158, 11, 0.18); color: var(--gold-light); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--gold); }
+    .status-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.err { background: var(--red); }
+    input, select, textarea { width: 100%; background: rgba(10, 15, 28, 0.9); border: 1px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; color: #fff; text-decoration: none; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+    .tab { padding: 9px 14px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: rgba(245, 158, 11, 0.2); border-color: var(--gold); color: var(--gold-light); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .march-box { background: rgba(15, 22, 38, 0.78); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .march-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; }
+    .upload-zone { border: 1px dashed rgba(245, 158, 11, 0.45); border-radius: 10px; padding: 10px; text-align: center; background: rgba(245, 158, 11, 0.04); }
+    .preview-img { max-width: 100%; max-height: 140px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); object-fit: contain; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: var(--gold-light); font-size: 12px; text-transform: uppercase; }
+    .rank-1 { color: #fde047; font-weight: 800; }
+    .rank-2 { color: #e2e8f0; font-weight: 700; }
+    .rank-3 { color: #fdba74; font-weight: 700; }
+    .hidden { display: none !important; }
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px; }
+    .alert-info { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd; }
+    .alert-ok { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .alert-err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-body { background: #131b2e; border: 1px solid var(--border); border-radius: 16px; max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 16px; }
+  </style>
 </head>
 <body>
-<div class="box">
-  <div id="vLogin" class="card" style="max-width:400px;margin:30px auto">
-    <h2 style="margin-top:0">Портал альянса #1858</h2>
-    <label>Код доступа</label>
-    <input type="password" id="inPass" placeholder="1858 или пароль офицера">
-    <label>ID губернатора</label>
-    <input type="text" id="inId" placeholder="Например: 17164841">
-    <button class="btn gold" style="width:100%" onclick="login()">Войти</button>
-    <div id="mLogin" class="msg hide"></div>
+<div class="container">
+
+  <div id="loginView" class="card" style="max-width:440px; margin: 36px auto;">
+    <div style="text-align:center; margin-bottom:16px;">
+      <span class="badge">KINGDOM #1858</span>
+      <h1 style="margin-top:8px; font-size:22px;">Портал снаряжения альянса</h1>
+      <p style="color:var(--muted); font-size:13px; margin-top:4px;">Учёт связок, критов, культа, строя и посвящений</p>
+    </div>
+
+    <label>Код доступа (альянс или офицер)</label>
+    <input type="password" id="loginPassInput" placeholder="Введите код доступа (например, 1858)">
+
+    <label>Ваш ID губернатора в игре</label>
+    <input type="text" id="loginIdInput" placeholder="Например: 17164841">
+
+    <button class="btn btn-gold" style="width:100%; margin-top:16px;" onclick="handleLogin()">Войти в портал</button>
+    <div id="loginError" class="alert alert-err hidden"></div>
+    <div id="loginCloudStatus" style="text-align:center; font-size:12px; color:var(--muted); margin-top:12px;">
+      <span class="status-dot" id="dotInit"></span><span id="cloudInitText">Подключение к облаку...</span>
+    </div>
   </div>
 
-  <div id="vApp" class="hide">
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
-      <div><b id="lblRole"></b> | <span id="lblUser"></span></div>
+  <div id="appView" class="hidden">
+    <div class="card header">
       <div>
-        <button class="btn gray" onclick="sync(1)">Обновить</button>
-        <button class="btn gray" onclick="logout()">Выйти</button>
-      </div>
-    </div>
-
-    <div style="margin-bottom:12px">
-      <button class="btn gold" onclick="tab('p1')">Моя анкета (5 маршей)</button>
-      <button class="btn gray" onclick="tab('p2')">Рейтинг</button>
-      <button class="btn gray hide" id="bOff" onclick="tab('p3')">Панель Офицера</button>
-    </div>
-
-    <div id="p1">
-      <div class="card">
-        <div class="g3">
-          <div><label>ID</label><input id="uId" readonly></div>
-          <div><label>Ник в игре</label><input id="uNick" oninput="calc()"></div>
-          <div><label>Мощь (млн)</label><input type="number" step="0.1" id="uPow" oninput="calc()"></div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge" id="roleBadge">ИГРОК</span>
+          <span style="font-size:12px; color:var(--muted);"><span class="status-dot" id="dotHeader"></span><span id="cloudHeaderText">Облако</span></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>Баллы: <b id="uPts" style="color:#fcd34d;font-size:18px">0</b></div>
-          <button class="btn green" id="bSave" onclick="save()">Сохранить в облако</button>
-        </div>
-        <div id="mSave" class="msg hide"></div>
+        <h2 style="font-size:18px; margin-top:4px;" id="headerTitle">Кабинет губернатора</h2>
       </div>
-      <div id="list"></div>
-    </div>
-
-    <div id="p2" class="hide">
-      <div class="card">
-        <button class="btn" style="float:right" onclick="csv()">Скачать CSV</button>
-        <h3 style="margin-top:0">Рейтинг #1858</h3>
-        <table><thead><tr><th>#</th><th>Игрок</th><th>Мощь</th><th>Марши</th><th>Баллы</th></tr></thead><tbody id="tRank"></tbody></table>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="syncFromCloud(true)">Обновить</button>
+        <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Выйти</button>
       </div>
     </div>
 
-    <div id="p3" class="hide">
+    <div class="tabs">
+      <div class="tab active" id="tabProfile" onclick="switchTab('profile')">Моя анкета (5 маршей)</div>
+      <div class="tab" id="tabRating" onclick="switchTab('rating')">Рейтинг силы</div>
+      <div class="tab hidden" id="tabOfficer" onclick="switchTab('officer')">Панель Офицера</div>
+    </div>
+
+    <div id="paneProfile">
       <div class="card">
-        <h3 style="margin-top:0">Ссылка Google Apps Script (/exec)</h3>
-        <input id="cUrl">
-        <button class="btn" onclick="setUrl()">Сохранить и проверить</button>
-        <a id="aSheet" class="btn gray hide" target="_blank" style="text-decoration:none">Открыть таблицу</a>
-        <div id="mOff" class="msg hide"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0">Коды доступа</h3>
-        <div class="g2">
-          <div><label>Игроки</label><input id="cP1"></div>
-          <div><label>Офицеры</label><input id="cP2"></div>
+        <div class="grid-3">
+          <div>
+            <label>ID губернатора</label>
+            <input type="text" id="profId" readonly style="opacity:0.75;">
+          </div>
+          <div>
+            <label>Ник в игре</label>
+            <input type="text" id="profNick" placeholder="Введите ваш ник" oninput="updateLiveScore()">
+          </div>
+          <div>
+            <label>Общая мощь (в млн)</label>
+            <input type="number" id="profPower" step="0.1" placeholder="Например: 85.4" oninput="updateLiveScore()">
+          </div>
         </div>
-        <button class="btn gold" onclick="setCodes()">Сохранить коды</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <div>
+            <span style="font-size:12px; color:var(--muted);">Ваш текущий рейтинг силы:</span>
+            <div style="font-size:22px; font-weight:800; color:var(--gold-light);" id="myLiveScore">0 баллов</div>
+          </div>
+          <button class="btn btn-green" id="saveBtn" onclick="saveCurrentPlayer()">Сохранить в облако</button>
+        </div>
+        <div id="saveAlert" class="alert hidden"></div>
+      </div>
+
+      <div id="marchesContainer"></div>
+    </div>
+
+    <div id="paneRating" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3>Таблица лидеров #1858</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="filterTroop" style="width:auto;" onchange="renderLeaderboard()">
+              <option value="ALL">Все типы войск</option>
+              <option value="Кавалерия">Кавалерия</option>
+              <option value="Пехота">Пехота</option>
+              <option value="Лучники">Лучники</option>
+              <option value="Лидерство">Лидерство</option>
+            </select>
+            <button class="btn btn-blue btn-sm" onclick="exportCsv()">Экспорт Excel (CSV)</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Игрок / ID</th>
+                <th>Мощь</th>
+                <th>Марши</th>
+                <th>Криты / Культ</th>
+                <th>Баллы</th>
+                <th>Фото</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="paneOfficer" class="hidden">
+      <div class="card">
+        <h3>Подключение к облаку и ИИ-сканеру (Google Apps Script)</h3>
+        <p style="font-size:12px; color:var(--muted); margin-top:4px;">ИИ-распознавание работает через ваш серверный скрипт Google.</p>
+        <label>URL веб-приложения Google Apps Script (оканчивается на /exec)</label>
+        <input type="text" id="cfgCloudUrl">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-blue btn-sm" onclick="saveCloudUrlSetting()">Применить URL и проверить</button>
+          <a id="openSheetLink" href="#" target="_blank" class="btn btn-ghost btn-sm hidden">Открыть Google Таблицу</a>
+        </div>
+        <div id="officerCloudAlert" class="alert hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3>Коды доступа на портал</h3>
+        <div class="grid-2">
+          <div>
+            <label>Пароль для игроков альянса</label>
+            <input type="text" id="cfgAllianceCode">
+          </div>
+          <div>
+            <label>Пароль для офицеров</label>
+            <input type="text" id="cfgOfficerCode">
+          </div>
+        </div>
+        <button class="btn btn-gold btn-sm" style="margin-top:12px;" onclick="saveAuthCodes()">Сохранить новые пароли</button>
+        <div id="officerAuthAlert" class="alert hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3>Формула расчёта рейтинга силы</h3>
+        <div class="grid-3">
+          <div><label>За укомплектованный марш</label><input type="number" id="wMarch"></div>
+          <div><label>За каждый крит (+30%)</label><input type="number" id="wCrit"></div>
+          <div><label>За 1 уровень культа (I-V)</label><input type="number" id="wIconic"></div>
+          <div><label>Обычная / 1 редкая надпись</label><input type="number" id="wInsc1"></div>
+          <div><label>2+ редких надписи</label><input type="number" id="wInsc2"></div>
+          <div><label>Уникальная / Посвящение</label><input type="number" id="wInsc3"></div>
+          <div><label>За каждый 1 млн мощи</label><input type="number" id="wPower"></div>
+        </div>
+        <button class="btn btn-green btn-sm" style="margin-top:12px;" onclick="saveWeights()">Сохранить веса формулы</button>
       </div>
     </div>
   </div>
 </div>
-<script>
-var API_URL = "https://google.com";
-var S = {
-  url: localStorage.getItem("r_url_v2") || API_URL,
-  codes: JSON.parse(localStorage.getItem("r_codes_v2") || '{"alliance":"1858","officer":"admin1858"}'),
-  db: JSON.parse(localStorage.getItem("r_db_v2") || "{}"),
-  id: "", role: "player"
-};
 
-function mkMarches() {
-  var a = new Array();
-  for (var i = 0; i < 5; i++) a.push({pair:"",troopType:"Кавалерия",critCount:0,iconicTotal:0,formation:"Клин",inscriptionTier:"Без редких надписей",inscriptionsNote:"",troopStatsSummary:"",pairImg:"",gearImg:"",armamentImg:""});
-  return a;
-}
-function store() {
-  localStorage.setItem("r_url_v2", S.url);
-  localStorage.setItem("r_codes_v2", JSON.stringify(S.codes));
-  localStorage.setItem("r_db_v2", JSON.stringify(S.db));
-}
-function note(id, txt) {
-  var e = document.getElementById(id);
-  e.textContent = txt;
-  e.classList.remove("hide");
-}
-function sync(al) {
-  if (!S.url) return;
-  fetch(S.url + "?action=getAll").then(function(r){return r.json()}).then(function(d){
-    if (d && d.status === "ok") {
-      if (d.players) Object.assign(S.db, d.players);
-      if (d.authCodes) S.codes = d.authCodes;
-      if (d.spreadsheetUrl) { var a = document.getElementById("aSheet"); a.href = d.spreadsheetUrl; a.classList.remove("hide"); }
-      store();
-      if (S.id) { drawForm(); drawRank(); }
-      if (al) note("mOff", "Облако подключено!");
-    }
-  }).catch(function(e){ if (al) note("mOff", "Ошибка: " + e.message); });
-}
-function login() {
-  var p = document.getElementById("inPass").value.trim();
-  var id = document.getElementById("inId").value.trim();
-  if (!id) return note("mLogin", "Введите ID губернатора!");
-  if (p === S.codes.officer) S.role = "officer";
-  else if (p === S.codes.alliance) S.role = "player";
-  else return note("mLogin", "Неверный код доступа!");
-  S.id = id;
-  if (!S.db[id]) S.db[id] = {id:id, nick:"", power:0, marches:mkMarches()};
-  store();
-  document.getElementById("vLogin").classList.add("hide");
-  document.getElementById("vApp").classList.remove("hide");
-  document.getElementById("lblRole").textContent = S.role === "officer" ? "ОФИЦЕР" : "ИГРОК";
-  document.getElementById("bOff").classList.toggle("hide", S.role !== "officer");
-  if (S.role === "officer") {
-    document.getElementById("cUrl").value = S.url;
-    document.getElementById("cP1").value = S.codes.alliance;
-    document.getElementById("cP2").value = S.codes.officer;
-  }
-  drawForm(); drawRank();
-}
-function logout() {
-  S.id = "";
-  document.getElementById("vApp").classList.add("hide");
-  document.getElementById("vLogin").classList.remove("hide");
-}
-function tab(t) {
-  document.getElementById("p1").classList.toggle("hide", t !== "p1");
-  document.getElementById("p2").classList.toggle("hide", t !== "p2");
-  document.getElementById("p3").classList.toggle("hide", t !== "p3");
-  if (t === "p2") drawRank();
-}
-function pts(p) {
-  var s = (Number(p.power) || 0) * 1.5;
-  var ms = p.marches || new Array();
-  for (var i = 0; i < ms.length; i++) {
-    var m = ms[i];
-    if (m.pair && m.pair.trim()) {
-      s += 100 + (Number(m.critCount)||0)*35 + (Number(m.iconicTotal)||0)*12;
-      if (m.inscriptionTier === "Обычные / 1 редкая") s += 25;
-      if (m.inscriptionTier === "2+ редких надписи") s += 60;
-      if (m.inscriptionTier === "Уникальная / 2+ редких (Посвящение)") s += 120;
-    }
-  }
-  return Math.round(s);
-}
-function calc() {
-  var p = S.db[S.id];
-  p.nick = document.getElementById("uNick").value.trim();
-  p.power = Number(document.getElementById("uPow").value) || 0;
-  document.getElementById("uPts").textContent = pts(p);
-}
-function opt(v, c) { return '<option value="'+v+'"'+(v===c?' selected':'')+'>'+v+'</option>'; }
-function esc(s) { return String(s||"").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
-function drawForm() {
-  var p = S.db[S.id];
-  document.getElementById("lblUser").textContent = (p.nick||"Игрок") + " (" + p.id + ")";
-  document.getElementById("uId").value = p.id;
-  document.getElementById("uNick").value = p.nick || "";
-  document.getElementById("uPow").value = p.power || "";
-  var box = document.getElementById("list");
-  box.innerHTML = "";
-  for (var i = 0; i < 5; i++) {
-    var m = p.marches[i] || mkMarches()[0];
-    var d = document.createElement("div");
-    d.className = "card";
-    d.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<b style="color:#fcd34d">Марш #'+(i+1)+'</b>' +
-        '<button class="btn" id="sb_'+i+'" onclick="scan('+i+')">ИИ-скан скринов</button>' +
-      '</div>' +
-      '<div id="sm_'+i+'" class="msg hide"></div>' +
-      '<div class="g3">' +
-        '<div class="uz">1. Связка марша<input type="file" accept="image/*" onchange="up('+i+',\'pairImg\',this)">'+(m.pairImg?'<img src="'+m.pairImg+'">':'')+'</div>' +
-        '<div class="uz">2. Снаряжение<input type="file" accept="image/*" onchange="up('+i+',\'gearImg\',this)">'+(m.gearImg?'<img src="'+m.gearImg+'">':'')+'</div>' +
-        '<div class="uz">3. Строй/Посвящения<input type="file" accept="image/*" onchange="up('+i+',\'armamentImg\',this)">'+(m.armamentImg?'<img src="'+m.armamentImg+'">':'')+'</div>' +
-      '</div>' +
-      '<div class="g2">' +
-        '<div><label>Связка командиров</label><input value="'+esc(m.pair)+'" onchange="setM('+i+',\'pair\',this.value)"></div>' +
-        '<div><label>Род войск</label><select onchange="setM('+i+',\'troopType\',this.value)">'+opt("Кавалерия",m.troopType)+opt("Пехота",m.troopType)+opt("Лучники",m.troopType)+opt("Лидерство",m.troopType)+'</select></div>' +
-      '</div>' +
-      '<div class="g3">' +
-        '<div><label>Криты (0-8)</label><input type="number" value="'+(m.critCount||0)+'" onchange="setM('+i+',\'critCount\',Number(this.value))"></div>' +
-        '<div><label>Культ (0-40)</label><input type="number" value="'+(m.iconicTotal||0)+'" onchange="setM('+i+',\'iconicTotal\',Number(this.value))"></div>' +
-        '<div><label>Формация</label><select onchange="setM('+i+',\'formation\',this.value)">'+opt("Клин",m.formation)+opt("Дельта",m.formation)+opt("Клещи",m.formation)+opt("Арка",m.formation)+opt("Пустотелый квадрат",m.formation)+'</select></div>' +
-      '</div>' +
-      '<div class="g2">' +
-        '<div><label>Посвящения</label><select onchange="setM('+i+',\'inscriptionTier\',this.value)">'+opt("Без редких надписей",m.inscriptionTier)+opt("Обычные / 1 редкая",m.inscriptionTier)+opt("2+ редких надписи",m.inscriptionTier)+opt("Уникальная / 2+ редких (Посвящение)",m.inscriptionTier)+'</select></div>' +
-        '<div><label>Заметка</label><input value="'+esc(m.inscriptionsNote)+'" onchange="setM('+i+',\'inscriptionsNote\',this.value)"></div>' +
-      '</div>' +
-      '<label>Суммарные статы строя по родам войск</label><textarea rows="2" onchange="setM('+i+',\'troopStatsSummary\',this.value)">'+esc(m.troopStatsSummary)+'</textarea>';
-    box.appendChild(d);
-  }
-  calc();
-}
-function setM(i, k, v) { S.db[S.id].marches[i][k] = v; store(); calc(); }
-function up(i, f, el) {
-  if (!el.files || !el.files[0]) return;
-  var r = new FileReader();
-  r.onload = function(e) {
-    var img = new Image();
-    img.onload = function() {
-      var c = document.createElement("canvas"), mx = 1000, w = img.width, h = img.height;
-      if (w > mx || h > mx) { if (w > h) { h = Math.round(h*mx/w); w = mx; } else { w = Math.round(w*mx/h); h = mx; } }
-      c.width = w; c.height = h; c.getContext("2d").drawImage(img,0,0,w,h);
-      S.db[S.id].marches[i][f] = c.toDataURL("image/jpeg", 0.75);
-      store(); drawForm();
-    };
-    img.src = e.target.result;
+<div id="photoModal" class="modal-bg hidden" onclick="closeModal(event)">
+  <div class="modal-body" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="modalTitle">Скриншоты игрока</h3>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('photoModal').classList.add('hidden')">Закрыть</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+  var DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbzptuoyOYRthHLYt4-sw_Wt1tM-PwzcJJsBPmOAO0RWt-K8p6pP-HUprpkTvJdPlYw/exec";
+
+  var state = {
+    cloudUrl: DEFAULT_CLOUD_URL,
+    authCodes: { alliance: "1858", officer: "admin1858" },
+    weights: { march: 100, crit: 35, iconic: 12, insc1: 25, insc2: 60, insc3: 120, power: 1.5 },
+    players: {},
+    currentId: "",
+    role: "player",
+    spreadsheetUrl: ""
   };
-  r.readAsDataURL(el.files[0]);
-}
-function scan(i) {
-  var m = S.db[S.id].marches[i];
-  var imgs = new Array(m.pairImg, m.gearImg, m.armamentImg).filter(function(x){return x && x.indexOf("data:image")===0});
-  if (!imgs.length) return note("sm_"+i, "Загрузите хотя бы 1 скрин!");
-  var b = document.getElementById("sb_"+i); b.disabled = true; b.textContent = "Анализ...";
-  fetch(S.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"analyzeImages", images:imgs})})
-  .then(function(r){return r.json()}).then(function(res){
-    b.disabled = false; b.textContent = "ИИ-скан скринов";
-    if (res && res.status === "ok" && res.data) { Object.assign(m, res.data); store(); drawForm(); note("sm_"+i, "Распознано!"); }
-    else note("sm_"+i, "Ошибка: " + (res.message || ""));
-  }).catch(function(e){ b.disabled = false; b.textContent = "ИИ-скан скринов"; note("sm_"+i, "Сбой сети: " + e.message); });
-}
-function save() {
-  calc(); store();
-  var b = document.getElementById("bSave"); b.disabled = true;
-  fetch(S.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"savePlayer", player:S.db[S.id]})})
-  .then(function(r){return r.json()}).then(function(res){
-    b.disabled = false;
-    if (res && res.status === "ok") { if (res.player) S.db[S.id] = res.player; store(); drawForm(); note("mSave", "Сохранено в облако!"); }
-    else note("mSave", "Ошибка: " + (res.message || ""));
-  }).catch(function(e){ b.disabled = false; note("mSave", "Ошибка сети: " + e.message); });
-}
-function drawRank() {
-  var arr = Object.keys(S.db).map(function(id){return {p:S.db[id], s:pts(S.db[id])}}).sort(function(a,b){return b.s-a.s});
-  var tb = document.getElementById("tRank"); tb.innerHTML = "";
-  for (var i = 0; i < arr.length; i++) {
-    var pl = arr[i].p, c = 0, ms = pl.marches || new Array();
-    for (var j = 0; j < ms.length; j++) if (ms[j].pair) c++;
-    tb.innerHTML += '<tr><td>'+(i+1)+'</td><td><b>'+esc(pl.nick||"Без ника")+'</b> ('+esc(pl.id)+')</td><td>'+(pl.power||0)+'M</td><td>'+c+'/5</td><td><b>'+arr[i].s+'</b></td></tr>';
+
+  function safeGetStorage(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
   }
-}
-function setUrl() { S.url = document.getElementById("cUrl").value.trim(); store(); sync(1); }
-function setCodes() {
-S.codes.alliance = document.getElementById("cP1").value.trim() || "1858";
-S.codes.officer = document.getElementById("cP2").value.trim() || "admin1858";
-store();
-fetch(S.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"savePlayer", player:S.db[S.id], authCodes:S.codes})});
-note("mOff", "Пароли сохранены!");
-}
-function csv() {
-var rows = new Array(new Array("Место","ID","Ник","Мощь","Баллы","Марши"));
-var arr = Object.keys(S.db).map(function(id){return {p:S.db[id], s:pts(S.db[id])}}).sort(function(a,b){return b.s-a.s});
-for (var i = 0; i < arr.length; i++) {
-var it = arr[i], ml = new Array(), ms = it.p.marches || new Array();
-for (var j = 0; j < ms.length; j++) if (ms[j].pair) ml.push(ms[j].pair + " [" + (ms[j].troopStatsSummary||"") + "]");
-rows.push(new Array(i+1, it.p.id, it.p.nick, it.p.power, it.s, ml.join(" | ")));
-}
-var a = document.createElement("a");
-a.href = URL.createObjectURL(new Blob(new Array("\uFEFF" + rows.map(function(r){return r.join(";")}).join("\n")), {type:"text/csv;charset=utf-8;"}));
-a.download = "RoK_1858.csv"; a.click();
-}
-sync(0);
+  function safeSetStorage(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function makeEmptyMarches() {
+    var arr = [];
+    for (var i = 0; i < 5; i++) {
+      arr.push({
+        pair: "",
+        troopType: "Кавалерия",
+        critCount: 0,
+        iconicTotal: 0,
+        formation: "Клин",
+        inscriptionTier: "Без редких надписей",
+        inscriptionsNote: "",
+        troopStatsSummary: "",
+        pairImg: "",
+        gearImg: "",
+        armamentImg: ""
+      });
+    }
+    return arr;
+  }
+
+  function loadLocalState() {
+    var savedUrl = safeGetStorage("rok1858_cloud_url_v3");
+    if (savedUrl) state.cloudUrl = savedUrl;
+
+    var savedCodes = safeGetStorage("rok1858_auth_codes_v3");
+    if (savedCodes) {
+      try { state.authCodes = JSON.parse(savedCodes); } catch (e) {}
+    }
+
+    var savedWeights = safeGetStorage("rok1858_weights_v3");
+    if (savedWeights) {
+      try { state.weights = JSON.parse(savedWeights); } catch (e) {}
+    }
+
+    var savedPlayers = safeGetStorage("rok1858_players_v3");
+    if (savedPlayers) {
+      try { state.players = JSON.parse(savedPlayers); } catch (e) {}
+    }
+  }
+
+  function persistLocalState() {
+    safeSetStorage("rok1858_cloud_url_v3", state.cloudUrl);
+    safeSetStorage("rok1858_auth_codes_v3", JSON.stringify(state.authCodes));
+    safeSetStorage("rok1858_weights_v3", JSON.stringify(state.weights));
+    safeSetStorage("rok1858_players_v3", JSON.stringify(state.players));
+  }
+
+  function setCloudIndicator(ok, text) {
+    var d1 = document.getElementById("dotInit");
+    var t1 = document.getElementById("cloudInitText");
+    var d2 = document.getElementById("dotHeader");
+    var t2 = document.getElementById("cloudHeaderText");
+    if (d1) d1.className = "status-dot " + (ok ? "ok" : "err");
+    if (t1) t1.textContent = text;
+    if (d2) d2.className = "status-dot " + (ok ? "ok" : "err");
+    if (t2) t2.textContent = text;
+  }
+
+  function syncFromCloud(showNotice) {
+    if (!state.cloudUrl) {
+      setCloudIndicator(false, "Локальный режим");
+      return;
+    }
+    setCloudIndicator(true, "Синхронизация...");
+    fetch(state.cloudUrl + "?action=getAll")
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.status === "ok") {
+          if (res.players) {
+            for (var k in res.players) {
+              if (res.players.hasOwnProperty(k)) {
+                state.players[k] = res.players[k];
+              }
+            }
+          }
+          if (res.authCodes && res.authCodes.alliance && res.authCodes.officer) {
+            state.authCodes = res.authCodes;
+          }
+          if (res.spreadsheetUrl) {
+            state.spreadsheetUrl = res.spreadsheetUrl;
+            var linkEl = document.getElementById("openSheetLink");
+            if (linkEl) {
+              linkEl.href = res.spreadsheetUrl;
+              linkEl.classList.remove("hidden");
+            }
+          }
+          persistLocalState();
+          setCloudIndicator(true, "Облако подключено");
+          if (state.currentId) {
+            renderProfileForm();
+            renderLeaderboard();
+          }
+          if (showNotice) showAlert("officerCloudAlert", "Связь с Google Apps Script установлена! Данные обновлены.", "ok");
+        } else {
+          setCloudIndicator(false, "Ошибка облака");
+          if (showNotice) showAlert("officerCloudAlert", "Ответ скрипта: " + (res.message || "Неизвестная ошибка"), "err");
+        }
+      })
+      .catch(function(err) {
+        setCloudIndicator(false, "Офлайн-режим");
+        if (showNotice) showAlert("officerCloudAlert", "Не удалось подключиться: " + err.message, "err");
+      });
+  }
+
+  function handleLogin() {
+    var pass = document.getElementById("loginPassInput").value.trim();
+    var id = document.getElementById("loginIdInput").value.trim();
+    var errBox = document.getElementById("loginError");
+    errBox.classList.add("hidden");
+
+    if (!id) {
+      errBox.textContent = "Укажите ваш игровой ID губернатора.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    if (pass === state.authCodes.officer) {
+      state.role = "officer";
+    } else if (pass === state.authCodes.alliance) {
+      state.role = "player";
+    } else {
+      errBox.textContent = "Неверный код доступа. Уточните пароль у офицеров альянса.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    state.currentId = id;
+    if (!state.players[id]) {
+      state.players[id] = { id: id, nick: "", power: 0, marches: makeEmptyMarches() };
+    }
+    persistLocalState();
+
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appView").classList.remove("hidden");
+
+    var badge = document.getElementById("roleBadge");
+    var tabOff = document.getElementById("tabOfficer");
+    if (state.role === "officer") {
+      badge.textContent = "ОФИЦЕР #1858";
+      tabOff.classList.remove("hidden");
+      loadOfficerSettingsUI();
+    } else {
+      badge.textContent = "ИГРОК #1858";
+      tabOff.classList.add("hidden");
+    }
+
+    renderProfileForm();
+    renderLeaderboard();
+  }
+
+  function handleLogout() {
+    state.currentId = "";
+    document.getElementById("appView").classList.add("hidden");
+    document.getElementById("loginView").classList.remove("hidden");
+  }
+
+  function switchTab(tabName) {
+    document.getElementById("tabProfile").classList.toggle("active", tabName === "profile");
+    document.getElementById("tabRating").classList.toggle("active", tabName === "rating");
+    document.getElementById("tabOfficer").classList.toggle("active", tabName === "officer");
+
+    document.getElementById("paneProfile").classList.toggle("hidden", tabName !== "profile");
+    document.getElementById("paneRating").classList.toggle("hidden", tabName !== "rating");
+    document.getElementById("paneOfficer").classList.toggle("hidden", tabName !== "officer");
+
+    if (tabName === "rating") renderLeaderboard();
+  }
+
+  function calcPlayerScore(p) {
+    if (!p) return 0;
+    var w = state.weights;
+    var total = (Number(p.power) || 0) * (Number(w.power) || 0);
+    var marches = p.marches || [];
+    for (var i = 0; i < marches.length; i++) {
+      var m = marches[i];
+      if (m.pair && m.pair.trim() !== "") {
+        total += Number(w.march) || 0;
+        total += (Number(m.critCount) || 0) * (Number(w.crit) || 0);
+        total += (Number(m.iconicTotal) || 0) * (Number(w.iconic) || 0);
+        if (m.inscriptionTier === "Обычные / 1 редкая") total += Number(w.insc1) || 0;
+        if (m.inscriptionTier === "2+ редких надписи") total += Number(w.insc2) || 0;
+        if (m.inscriptionTier === "Уникальная / 2+ редких (Посвящение)") total += Number(w.insc3) || 0;
+      }
+    }
+    return Math.round(total);
+  }
+
+  function optionTag(val, current) {
+    return '<option value="' + val + '"' + (val === current ? ' selected' : '') + '>' + val + '</option>';
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderProfileForm() {
+    var p = state.players[state.currentId];
+    if (!p) return;
+    document.getElementById("headerTitle").textContent = (p.nick ? p.nick + " " : "") + "(ID: " + p.id + ")";
+    document.getElementById("profId").value = p.id;
+    document.getElementById("profNick").value = p.nick || "";
+    document.getElementById("profPower").value = p.power || "";
+
+    var container = document.getElementById("marchesContainer");
+    container.innerHTML = "";
+
+    for (var i = 0; i < 5; i++) {
+      var m = p.marches[i] || makeEmptyMarches()[0];
+      var card = document.createElement("div");
+      card.className = "march-box";
+      card.innerHTML =
+        '<div class="march-head">' +
+          '<strong style="color:var(--gold-light); font-size:15px;">Марш #' + (i + 1) + '</strong>' +
+          '<button class="btn btn-blue btn-sm" id="aiBtn_' + i + '" onclick="runAiScan(' + i + ')">Распознать по скринам (ИИ)</button>' +
+        '</div>' +
+        '<div id="aiStatus_' + i + '" class="alert hidden"></div>' +
+        '<div class="grid-3" style="margin-bottom:8px;">' +
+          '<div class="upload-zone">' +
+            '<div style="font-size:12px; font-weight:600; margin-bottom:4px;">1. Скрин связки марша</div>' +
+            '<input type="file" accept="image/*" onchange="handleFileUpload(' + i + ', 'pairImg', this)">' +
+            (m.pairImg ? '<img src="' + m.pairImg + '" class="preview-img">' : '') +
+          '</div>' +
+          '<div class="upload-zone">' +
+            '<div style="font-size:12px; font-weight:600; margin-bottom:4px;">2. Скрин снаряжения</div>' +
+            '<input type="file" accept="image/*" onchange="handleFileUpload(' + i + ', 'gearImg', this)">' +
+            (m.gearImg ? '<img src="' + m.gearImg + '" class="preview-img">' : '') +
+          '</div>' +
+          '<div class="upload-zone">' +
+            '<div style="font-size:12px; font-weight:600; margin-bottom:4px;">3. Скрин строя/посвящений</div>' +
+            '<input type="file" accept="image/*" onchange="handleFileUpload(' + i + ', 'armamentImg', this)">' +
+            (m.armamentImg ? '<img src="' + m.armamentImg + '" class="preview-img">' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div>' +
+            '<label>Связка командиров</label>' +
+            '<input type="text" value="' + escapeHtml(m.pair) + '" placeholder="Командир 1 + Командир 2" onchange="updateMarchField(' + i + ', 'pair', this.value)">' +
+          '</div>' +
+          '<div>' +
+            '<label>Тип войск</label>' +
+            '<select onchange="updateMarchField(' + i + ', 'troopType', this.value)">' +
+              optionTag("Кавалерия", m.troopType) +
+              optionTag("Пехота", m.troopType) +
+              optionTag("Лучники", m.troopType) +
+              optionTag("Лидерство", m.troopType) +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-3">' +
+          '<div>' +
+            '<label>Критов (0–8)</label>' +
+            '<input type="number" min="0" max="8" value="' + (m.critCount || 0) + '" onchange="updateMarchField(' + i + ', 'critCount', Number(this.value))">' +
+          '</div>' +
+          '<div>' +
+            '<label>Сумма культа (0–40)</label>' +
+            '<input type="number" min="0" max="40" value="' + (m.iconicTotal || 0) + '" onchange="updateMarchField(' + i + ', 'iconicTotal', Number(this.value))">' +
+          '</div>' +
+          '<div>' +
+            '<label>Формация</label>' +
+            '<select onchange="updateMarchField(' + i + ', 'formation', this.value)">' +
+              optionTag("Клин", m.formation) +
+              optionTag("Дельта", m.formation) +
+              optionTag("Клещи", m.formation) +
+              optionTag("Арка", m.formation) +
+              optionTag("Пустотелый квадрат", m.formation) +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div>' +
+            '<label>Уровень надписей / посвящения</label>' +
+            '<select onchange="updateMarchField(' + i + ', 'inscriptionTier', this.value)">' +
+              optionTag("Без редких надписей", m.inscriptionTier) +
+              optionTag("Обычные / 1 редкая", m.inscriptionTier) +
+              optionTag("2+ редких надписи", m.inscriptionTier) +
+              optionTag("Уникальная / 2+ редких (Посвящение)", m.inscriptionTier) +
+            '</select>' +
+          '</div>' +
+          '<div>' +
+            '<label>Названия посвящений / заметка</label>' +
+            '<input type="text" value="' + escapeHtml(m.inscriptionsNote) + '" placeholder="Автозаполнение или вручную" onchange="updateMarchField(' + i + ', 'inscriptionsNote', this.value)">' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<label>Суммарные параметры строя по родам войск (Атака / Защита / Здоровье)</label>' +
+          '<textarea rows="2" placeholder="Например: Кавалерия: Атака +18.5%, Защита +12%, Здоровье +15% | Урон навыков +6%" onchange="updateMarchField(' + i + ', 'troopStatsSummary', this.value)">' + escapeHtml(m.troopStatsSummary) + '</textarea>' +
+        '</div>';
+      container.appendChild(card);
+    }
+    updateLiveScore();
+  }
+
+  function updateMarchField(idx, field, val) {
+    var p = state.players[state.currentId];
+    if (!p) return;
+    p.marches[idx][field] = val;
+    persistLocalState();
+    updateLiveScore();
+  }
+
+  function updateLiveScore() {
+    var p = state.players[state.currentId];
+    if (!p) return;
+    p.nick = document.getElementById("profNick").value.trim();
+    p.power = Number(document.getElementById("profPower").value) || 0;
+    document.getElementById("myLiveScore").textContent = calcPlayerScore(p) + " баллов";
+  }
+
+  function compressImage(file, callback) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement("canvas");
+        var maxDim = 1100;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleFileUpload(marchIdx, field, inputEl) {
+    if (!inputEl.files || !inputEl.files[0]) return;
+    compressImage(inputEl.files[0], function(dataUrl) {
+      state.players[state.currentId].marches[marchIdx][field] = dataUrl;
+      persistLocalState();
+      renderProfileForm();
+    });
+  }
+
+  function runAiScan(marchIdx) {
+    var p = state.players[state.currentId];
+    var m = p.marches[marchIdx];
+    var statusEl = document.getElementById("aiStatus_" + marchIdx);
+    var btn = document.getElementById("aiBtn_" + marchIdx);
+
+    var images = [];
+    if (m.pairImg && m.pairImg.indexOf("data:image") === 0) images.push(m.pairImg);
+    if (m.gearImg && m.gearImg.indexOf("data:image") === 0) images.push(m.gearImg);
+    if (m.armamentImg && m.armamentImg.indexOf("data:image") === 0) images.push(m.armamentImg);
+
+    if (images.length === 0) {
+      statusEl.className = "alert alert-err";
+      statusEl.textContent = "Сначала загрузите хотя бы один скриншот в этот марш.";
+      statusEl.classList.remove("hidden");
+      return;
+    }
+    if (!state.cloudUrl) {
+      statusEl.className = "alert alert-err";
+      statusEl.textContent = "Не указан URL Google Apps Script в настройках офицера.";
+      statusEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "ИИ анализирует...";
+    statusEl.className = "alert alert-info";
+    statusEl.textContent = "Отправка скриншотов в Google Apps Script (Gemini Vision)...";
+    statusEl.classList.remove("hidden");
+
+    fetch(state.cloudUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "analyzeImages",
+        images: images
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = "Распознать по скринам (ИИ)";
+      if (res && res.status === "ok" && res.data) {
+        var d = res.data;
+        if (d.pair) m.pair = d.pair;
+        if (d.troopType) m.troopType = d.troopType;
+        if (typeof d.critCount === "number") m.critCount = d.critCount;
+        if (typeof d.iconicTotal === "number") m.iconicTotal = d.iconicTotal;
+        if (d.formation) m.formation = d.formation;
+        if (d.inscriptionTier) m.inscriptionTier = d.inscriptionTier;
+        if (d.inscriptionsNote) m.inscriptionsNote = d.inscriptionsNote;
+        if (d.troopStatsSummary) m.troopStatsSummary = d.troopStatsSummary;
+
+        persistLocalState();
+        renderProfileForm();
+
+        var newStatus = document.getElementById("aiStatus_" + marchIdx);
+        newStatus.className = "alert alert-ok";
+        newStatus.textContent = "Распознано успешно! Проверьте поля и нажмите «Сохранить в облако».";
+        newStatus.classList.remove("hidden");
+      } else {
+        statusEl.className = "alert alert-err";
+        statusEl.textContent = "Ошибка ИИ-распознавания: " + (res.message || "Неизвестная ошибка");
+      }
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.textContent = "Распознать по скринам (ИИ)";
+      statusEl.className = "alert alert-err";
+      statusEl.textContent = "Ошибка сети при обращении к скрипту: " + err.message;
+    });
+  }
+
+  function saveCurrentPlayer() {
+    var p = state.players[state.currentId];
+    p.nick = document.getElementById("profNick").value.trim();
+    p.power = Number(document.getElementById("profPower").value) || 0;
+    persistLocalState();
+    updateLiveScore();
+
+    var btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    btn.textContent = "Сохранение...";
+
+    if (!state.cloudUrl) {
+      btn.disabled = false;
+      btn.textContent = "Сохранить в облако";
+      showAlert("saveAlert", "Сохранено локально (облако не подключено).", "info");
+      return;
+    }
+
+    fetch(state.cloudUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "savePlayer",
+        player: p
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = "Сохранить в облако";
+      if (res && res.status === "ok") {
+        if (res.player) state.players[state.currentId] = res.player;
+        persistLocalState();
+        renderProfileForm();
+        showAlert("saveAlert", "Данные и скриншоты успешно сохранены в Google Таблицу и на Диск!", "ok");
+      } else {
+        showAlert("saveAlert", "Ошибка сохранения: " + (res.message || "Сбой сервера"), "err");
+      }
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.textContent = "Сохранить в облако";
+      showAlert("saveAlert", "Ошибка сети: " + err.message, "err");
+    });
+  }
+
+  function renderLeaderboard() {
+    var filter = document.getElementById("filterTroop").value;
+    var list = [];
+    for (var id in state.players) {
+      if (state.players.hasOwnProperty(id)) {
+        var p = state.players[id];
+        if (filter !== "ALL") {
+          var hasTroop = false;
+          for (var i = 0; i < (p.marches || []).length; i++) {
+            if (p.marches[i].pair && p.marches[i].troopType === filter) hasTroop = true;
+          }
+          if (!hasTroop) continue;
+        }
+        list.push({ player: p, score: calcPlayerScore(p) });
+      }
+    }
+    list.sort(function(a, b) { return b.score - a.score; });
+
+    var tbody = document.getElementById("leaderboardBody");
+    tbody.innerHTML = "";
+    for (var idx = 0; idx < list.length; idx++) {
+      var item = list[idx];
+      var pl = item.player;
+      var activeMarches = 0;
+      var totalCrits = 0;
+      var totalIconic = 0;
+      var photosCount = 0;
+
+      for (var m = 0; m < (pl.marches || []).length; m++) {
+        var mr = pl.marches[m];
+        if (mr.pair && mr.pair.trim() !== "") activeMarches++;
+        totalCrits += Number(mr.critCount) || 0;
+        totalIconic += Number(mr.iconicTotal) || 0;
+        if (mr.pairImg) photosCount++;
+        if (mr.gearImg) photosCount++;
+        if (mr.armamentImg) photosCount++;
+      }
+
+      var rankClass = idx === 0 ? "rank-1" : (idx === 1 ? "rank-2" : (idx === 2 ? "rank-3" : ""));
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td class="' + rankClass + '">' + (idx + 1) + '</td>' +
+        '<td><strong>' + escapeHtml(pl.nick || "Без ника") + '</strong><br><span style="font-size:11px; color:var(--muted);">ID: ' + escapeHtml(pl.id) + '</span></td>' +
+        '<td>' + (pl.power ? pl.power + 'M' : '-') + '</td>' +
+        '<td>' + activeMarches + '/5</td>' +
+        '<td>' + totalCrits + ' крит / ' + totalIconic + ' культ</td>' +
+        '<td><strong style="color:var(--gold-light);">' + item.score + '</strong></td>' +
+        '<td>' + (photosCount > 0 ? '<button class="btn btn-ghost btn-sm" onclick="openPhotosModal('' + pl.id + '')">Скрины (' + photosCount + ')</button>' : '<span style="color:var(--muted); font-size:12px;">Нет</span>') + '</td>';
+      tbody.appendChild(tr);
+    }
+  }
+
+  function openPhotosModal(playerId) {
+    var p = state.players[playerId];
+    if (!p) return;
+    document.getElementById("modalTitle").textContent = (p.nick || p.id) + " — Скриншоты сборок";
+    var content = document.getElementById("modalContent");
+    content.innerHTML = "";
+
+    for (var i = 0; i < (p.marches || []).length; i++) {
+      var m = p.marches[i];
+      if (!m.pair && !m.pairImg && !m.gearImg && !m.armamentImg) continue;
+      var block = document.createElement("div");
+      block.className = "march-box";
+      block.innerHTML =
+        '<div style="font-weight:700; color:var(--gold-light); margin-bottom:6px;">Марш #' + (i + 1) + ': ' + escapeHtml(m.pair || "Без названия") + '</div>' +
+        '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">' + escapeHtml(m.troopType) + ' | Крит: ' + m.critCount + ' | Культ: ' + m.iconicTotal + ' | ' + escapeHtml(m.formation) + ' | ' + escapeHtml(m.inscriptionTier) + '</div>' +
+        (m.inscriptionsNote ? '<div style="font-size:12px; margin-bottom:4px;">Заметка: ' + escapeHtml(m.inscriptionsNote) + '</div>' : '') +
+        (m.troopStatsSummary ? '<div style="font-size:12px; color:#6ee7b7; margin-bottom:8px;">Параметры строя: ' + escapeHtml(m.troopStatsSummary) + '</div>' : '') +
+        '<div class="grid-3">' +
+          (m.pairImg ? '<div><div style="font-size:11px; color:var(--muted);">Связка:</div><img src="' + m.pairImg + '" style="width:100%; border-radius:8px; margin-top:4px;"></div>' : '') +
+          (m.gearImg ? '<div><div style="font-size:11px; color:var(--muted);">Снаряжение:</div><img src="' + m.gearImg + '" style="width:100%; border-radius:8px; margin-top:4px;"></div>' : '') +
+          (m.armamentImg ? '<div><div style="font-size:11px; color:var(--muted);">Строй/Вооружения:</div><img src="' + m.armamentImg + '" style="width:100%; border-radius:8px; margin-top:4px;"></div>' : '') +
+        '</div>';
+      content.appendChild(block);
+    }
+    document.getElementById("photoModal").classList.remove("hidden");
+  }
+
+  function closeModal(e) {
+    if (e.target.id === "photoModal") {
+      document.getElementById("photoModal").classList.add("hidden");
+    }
+  }
+
+  function loadOfficerSettingsUI() {
+    document.getElementById("cfgCloudUrl").value = state.cloudUrl || "";
+    document.getElementById("cfgAllianceCode").value = state.authCodes.alliance || "1858";
+    document.getElementById("cfgOfficerCode").value = state.authCodes.officer || "admin1858";
+    document.getElementById("wMarch").value = state.weights.march;
+    document.getElementById("wCrit").value = state.weights.crit;
+    document.getElementById("wIconic").value = state.weights.iconic;
+    document.getElementById("wInsc1").value = state.weights.insc1;
+    document.getElementById("wInsc2").value = state.weights.insc2;
+    document.getElementById("wInsc3").value = state.weights.insc3;
+    document.getElementById("wPower").value = state.weights.power;
+  }
+
+  function saveCloudUrlSetting() {
+    state.cloudUrl = document.getElementById("cfgCloudUrl").value.trim();
+    persistLocalState();
+    syncFromCloud(true);
+  }
+
+  function saveAuthCodes() {
+    var a = document.getElementById("cfgAllianceCode").value.trim();
+    var o = document.getElementById("cfgOfficerCode").value.trim();
+    if (!a || !o) {
+      showAlert("officerAuthAlert", "Оба пароля должны быть заполнены.", "err");
+      return;
+    }
+    state.authCodes.alliance = a;
+    state.authCodes.officer = o;
+    persistLocalState();
+
+    if (state.cloudUrl) {
+      fetch(state.cloudUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "savePlayer",
+          player: state.players[state.currentId],
+          authCodes: state.authCodes
+        })
+      });
+    }
+    showAlert("officerAuthAlert", "Новые пароли сохранены и отправлены в облако!", "ok");
+  }
+
+  function saveWeights() {
+    state.weights = {
+      march: Number(document.getElementById("wMarch").value) || 0,
+      crit: Number(document.getElementById("wCrit").value) || 0,
+      iconic: Number(document.getElementById("wIconic").value) || 0,
+      insc1: Number(document.getElementById("wInsc1").value) || 0,
+      insc2: Number(document.getElementById("wInsc2").value) || 0,
+      insc3: Number(document.getElementById("wInsc3").value) || 0,
+      power: Number(document.getElementById("wPower").value) || 0
+    };
+    persistLocalState();
+    updateLiveScore();
+    renderLeaderboard();
+    alert("Веса формулы рейтинга обновлены!");
+  }
+
+  function exportCsv() {
+    var rows = [["Место", "ID", "Ник", "Мощь (M)", "Баллы", "Марш 1", "Марш 2", "Марш 3", "Марш 4", "Марш 5"]];
+    var list = [];
+    for (var id in state.players) {
+      if (state.players.hasOwnProperty(id)) {
+        list.push({ player: state.players[id], score: calcPlayerScore(state.players[id]) });
+      }
+    }
+    list.sort(function(a, b) { return b.score - a.score; });
+
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i].player;
+      var mStrings = [];
+      for (var m = 0; m < 5; m++) {
+        var mr = (p.marches && p.marches[m]) || {};
+        mStrings.push(mr.pair ? (mr.pair + " [Крит:" + mr.critCount + ", Культ:" + mr.iconicTotal + ", " + mr.inscriptionTier + (mr.troopStatsSummary ? ", Статы: " + mr.troopStatsSummary : "") + "]") : "");
+      }
+      rows.push([i + 1, p.id, p.nick || "", p.power || 0, list[i].score].concat(mStrings));
+    }
+
+    var csv = "﻿" + rows.map(function(r) {
+      return r.map(function(cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(";");
+    }).join("
+");
+
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "RoK_1858_Rating.csv";
+    a.click();
+  }
+
+  function showAlert(elId, msg, type) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.className = "alert alert-" + type;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  loadLocalState();
+  syncFromCloud(false);
+</script>
+</body>
+</html>
