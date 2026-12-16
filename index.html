@@ -127,7 +127,7 @@
   };
 
   function emptyMarches() {
-    var list = [];
+    var list = new Array();
     for (var i = 0; i < 5; i++) {
       list.push({
         pair: "",
@@ -209,7 +209,7 @@
   }
 
   function setTab(t) {
-    var map = { prof: ["pProf", "tProf"], rank: ["pRank", "tRank"], off: ["pOff", "tOff"] };
+    var map = { prof: new Array("pProf", "tProf"), rank: new Array("pRank", "tRank"), off: new Array("pOff", "tOff") };
     for (var k in map) {
       document.getElementById(map[k][0]).classList.toggle("hidden", k !== t);
       document.getElementById(map[k][1]).classList.toggle("active", k === t);
@@ -219,7 +219,7 @@
 
   function calcPts(p) {
     var pts = (Number(p.power) || 0) * 1.5;
-    var marches = p.marches || [];
+    var marches = p.marches || new Array();
     for (var i = 0; i < marches.length; i++) {
       var m = marches[i];
       if (m.pair && m.pair.trim()) {
@@ -282,7 +282,6 @@
     }
     refreshScore();
   }
-
   function setM(idx, key, val) {
     appState.players[appState.uid].marches[idx][key] = val;
     saveLocal();
@@ -324,7 +323,7 @@
 
   function scanMarch(idx) {
     var m = appState.players[appState.uid].marches[idx];
-    var imgs = [m.pairImg, m.gearImg, m.armamentImg].filter(function(x) {
+    var imgs = new Array(m.pairImg, m.gearImg, m.armamentImg).filter(function(x) {
       return x && x.indexOf("data:image") === 0;
     });
     if (!imgs.length) return showNote("scanMsg_" + idx, "Сначала прикрепите хотя бы один скриншот.");
@@ -333,156 +332,169 @@
     var btn = document.getElementById("scanBtn_" + idx);
     btn.disabled = true;
     btn.textContent = "Анализ...";
-Используйте код с осторожностью.
-fetch(appState.url, {
-method: "POST",
-headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify({ action: "analyzeImages", images: imgs })
-})
-.then(function(r) { return r.json(); })
-.then(function(res) {
-btn.disabled = false;
-btn.textContent = "Распознать по скринам (ИИ)";
-if (res && res.status === "ok" && res.data) {
-Object.assign(m, res.data);
-saveLocal();
-renderForm();
-showNote("scanMsg_" + idx, "Готово! Проверьте поля и сохраните анкету.");
-} else {
-showNote("scanMsg_" + idx, "Ошибка: " + (res.message || "сбой ИИ"));
-}
-})
-.catch(function(e) {
-btn.disabled = false;
-btn.textContent = "Распознать по скринам (ИИ)";
-showNote("scanMsg_" + idx, "Ошибка сети: " + e.message);
-});
-}
-function saveProfile() {
-refreshScore();
-saveLocal();
-if (!appState.url) return showNote("saveMsg", "Сохранено локально (укажите URL скрипта для облака).");
-var btn = document.getElementById("btnSave");
-btn.disabled = true;
-fetch(appState.url, {
-method: "POST",
-headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify({ action: "savePlayer", player: appState.players[appState.uid] })
-})
-.then(function(r) { return r.json(); })
-.then(function(res) {
-btn.disabled = false;
-if (res && res.status === "ok") {
-if (res.player) appState.players[appState.uid] = res.player;
-saveLocal();
-renderForm();
-showNote("saveMsg", "Сохранено в Google Таблицу и на Диск!");
-} else {
-showNote("saveMsg", "Ошибка: " + (res.message || ""));
-}
-})
-.catch(function(e) {
-btn.disabled = false;
-showNote("saveMsg", "Ошибка сети: " + e.message);
-});
-}
-function renderRank() {
-var arr = Object.keys(appState.players).map(function(id) {
-return { p: appState.players[id], pts: calcPts(appState.players[id]) };
-}).sort(function(a, b) { return b.pts - a.pts; });
-var tb = document.getElementById("rankBody");
-tb.innerHTML = "";
-for (var idx = 0; idx < arr.length; idx++) {
-var pl = arr[idx].p;
-var cnt = 0;
-var pics = 0;
-var marches = pl.marches || [];
-for (var j = 0; j < marches.length; j++) {
-var m = marches[j];
-if (m.pair) cnt++;
-if (m.pairImg) pics++;
-if (m.gearImg) pics++;
-if (m.armamentImg) pics++;
-}
-var tr = document.createElement("tr");
-tr.innerHTML =
-'' + (idx + 1) + '' +
-'' + esc(pl.nick || "Без ника") + ' (' + esc(pl.id) + ')' +
-'' + (pl.power || 0) + 'M' +
-'' + cnt + '/5' +
-'' + arr[idx].pts + '' +
-'' + (pics ? 'Фото (' + pics + ')' : '-') + '';
-tb.appendChild(tr);
-}
-}
-function viewPics(id) {
-var p = appState.players[id];
-document.getElementById("mTitle").textContent = (p.nick || id) + " — Сборки";
-var body = document.getElementById("mBody");
-body.innerHTML = "";
-var marches = p.marches || [];
-for (var i = 0; i < marches.length; i++) {
-var m = marches[i];
-if (!m.pair && !m.pairImg && !m.gearImg && !m.armamentImg) continue;
-var d = document.createElement("div");
-d.className = "card";
-d.innerHTML =
-'Марш #' + (i + 1) + ': ' + esc(m.pair) + ' (' + esc(m.troopType) + ')' +
-'Крит: ' + m.critCount + ' | Культ: ' + m.iconicTotal + ' | ' + esc(m.formation) + ' | ' + esc(m.inscriptionTier) + '' +
-(m.troopStatsSummary ? 'Статы строя: ' + esc(m.troopStatsSummary) + '' : '') +
-'' +
-(m.pairImg ? '' : '') +
-(m.gearImg ? '' : '') +
-(m.armamentImg ? '' : '') +
-'';
-body.appendChild(d);
-}
-document.getElementById("modalBox").classList.remove("hidden");
-}
-function applyUrl() {
-appState.url = document.getElementById("cfgUrl").value.trim();
-saveLocal();
-loadCloud(true);
-}
-function saveCodes() {
-appState.codes.alliance = document.getElementById("cfgCodeP").value.trim() || "1858";
-appState.codes.officer = document.getElementById("cfgCodeO").value.trim() || "admin1858";
-saveLocal();
-if (appState.url) {
-fetch(appState.url, {
-method: "POST",
-headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify({ action: "savePlayer", player: appState.players[appState.uid], authCodes: appState.codes })
-});
-}
-showNote("offMsg", "Новые коды доступа сохранены!");
-}
-function downloadCsv() {
-var rows = [["Место", "ID", "Ник", "Мощь", "Баллы", "Марши и статы строя"]];
-var arr = Object.keys(appState.players).map(function(id) {
-return { p: appState.players[id], pts: calcPts(appState.players[id]) };
-}).sort(function(a, b) { return b.pts - a.pts; });
-for (var idx = 0; idx < arr.length; idx++) {
-var it = arr[idx];
-var mList = [];
-var marches = it.p.marches || [];
-for (var j = 0; j < marches.length; j++) {
-if (marches[j].pair) {
-mList.push(marches[j].pair + " [" + (marches[j].troopStatsSummary || "") + "]");
-}
-}
-rows.push([idx + 1, it.p.id, it.p.nick, it.p.power, it.pts, mList.join(" | ")]);
-}
-var csv = "\uFEFF" + rows.map(function(r) { return r.join(";"); }).join("\n");
-var a = document.createElement("a");
-a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-a.download = "RoK_1858.csv";
-a.click();
-}
-function showNote(id, txt) {
-var el = document.getElementById(id);
-if (!el) return;
-el.textContent = txt;
-el.classList.remove("hidden");
-}
-loadCloud(false);
+
+    fetch(appState.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "analyzeImages", images: imgs })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = "Распознать по скринам (ИИ)";
+      if (res && res.status === "ok" && res.data) {
+        Object.assign(m, res.data);
+        saveLocal();
+        renderForm();
+        showNote("scanMsg_" + idx, "Готово! Проверьте поля и сохраните анкету.");
+      } else {
+        showNote("scanMsg_" + idx, "Ошибка: " + (res.message || "сбой ИИ"));
+      }
+    })
+    .catch(function(e) {
+      btn.disabled = false;
+      btn.textContent = "Распознать по скринам (ИИ)";
+      showNote("scanMsg_" + idx, "Ошибка сети: " + e.message);
+    });
+  }
+
+  function saveProfile() {
+    refreshScore();
+    saveLocal();
+    if (!appState.url) return showNote("saveMsg", "Сохранено локально (укажите URL скрипта для облака).");
+    var btn = document.getElementById("btnSave");
+    btn.disabled = true;
+    fetch(appState.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "savePlayer", player: appState.players[appState.uid] })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      btn.disabled = false;
+      if (res && res.status === "ok") {
+        if (res.player) appState.players[appState.uid] = res.player;
+        saveLocal();
+        renderForm();
+        showNote("saveMsg", "Сохранено в Google Таблицу и на Диск!");
+      } else {
+        showNote("saveMsg", "Ошибка: " + (res.message || ""));
+      }
+    })
+    .catch(function(e) {
+      btn.disabled = false;
+      showNote("saveMsg", "Ошибка сети: " + e.message);
+    });
+  }
+
+  function renderRank() {
+    var arr = Object.keys(appState.players).map(function(id) {
+      return { p: appState.players[id], pts: calcPts(appState.players[id]) };
+    }).sort(function(a, b) { return b.pts - a.pts; });
+
+    var tb = document.getElementById("rankBody");
+    tb.innerHTML = "";
+    for (var idx = 0; idx < arr.length; idx++) {
+      var pl = arr[idx].p;
+      var cnt = 0;
+      var pics = 0;
+      var marches = pl.marches || new Array();
+      for (var j = 0; j < marches.length; j++) {
+        var m = marches[j];
+        if (m.pair) cnt++;
+        if (m.pairImg) pics++;
+        if (m.gearImg) pics++;
+        if (m.armamentImg) pics++;
+      }
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><strong>' + esc(pl.nick || "Без ника") + '</strong> (' + esc(pl.id) + ')</td>' +
+        '<td>' + (pl.power || 0) + 'M</td>' +
+        '<td>' + cnt + '/5</td>' +
+        '<td><strong>' + arr[idx].pts + '</strong></td>' +
+        '<td>' + (pics ? '<button class="btn btn-ghost" onclick="viewPics(\'' + pl.id + '\')">Фото (' + pics + ')</button>' : '-') + '</td>';
+      tb.appendChild(tr);
+    }
+  }
+
+  function viewPics(id) {
+    var p = appState.players[id];
+    document.getElementById("mTitle").textContent = (p.nick || id) + " — Сборки";
+    var body = document.getElementById("mBody");
+    body.innerHTML = "";
+    var marches = p.marches || new Array();
+    for (var i = 0; i < marches.length; i++) {
+      var m = marches[i];
+      if (!m.pair && !m.pairImg && !m.gearImg && !m.armamentImg) continue;
+      var d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML =
+        '<strong>Марш #' + (i + 1) + ': ' + esc(m.pair) + ' (' + esc(m.troopType) + ')</strong>' +
+        '<div style="font-size:12px; color:#94a3b8; margin:4px 0;">Крит: ' + m.critCount + ' | Культ: ' + m.iconicTotal + ' | ' + esc(m.formation) + ' | ' + esc(m.inscriptionTier) + '</div>' +
+        (m.troopStatsSummary ? '<div style="font-size:12px; color:#6ee7b7; margin-bottom:6px;">Статы строя: ' + esc(m.troopStatsSummary) + '</div>' : '') +
+        '<div class="grid-3">' +
+          (m.pairImg ? '<img src="' + m.pairImg + '" style="width:100%;border-radius:6px;">' : '') +
+          (m.gearImg ? '<img src="' + m.gearImg + '" style="width:100%;border-radius:6px;">' : '') +
+          (m.armamentImg ? '<img src="' + m.armamentImg + '" style="width:100%;border-radius:6px;">' : '') +
+        '</div>';
+      body.appendChild(d);
+    }
+    document.getElementById("modalBox").classList.remove("hidden");
+  }
+
+  function applyUrl() {
+    appState.url = document.getElementById("cfgUrl").value.trim();
+    saveLocal();
+    loadCloud(true);
+  }
+
+  function saveCodes() {
+    appState.codes.alliance = document.getElementById("cfgCodeP").value.trim() || "1858";
+    appState.codes.officer = document.getElementById("cfgCodeO").value.trim() || "admin1858";
+    saveLocal();
+    if (appState.url) {
+      fetch(appState.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "savePlayer", player: appState.players[appState.uid], authCodes: appState.codes })
+      });
+    }
+    showNote("offMsg", "Новые коды доступа сохранены!");
+  }
+
+  function downloadCsv() {
+    var rows = new Array(new Array("Место", "ID", "Ник", "Мощь", "Баллы", "Марши и статы строя"));
+    var arr = Object.keys(appState.players).map(function(id) {
+      return { p: appState.players[id], pts: calcPts(appState.players[id]) };
+    }).sort(function(a, b) { return b.pts - a.pts; });
+
+    for (var idx = 0; idx < arr.length; idx++) {
+      var it = arr[idx];
+      var mList = new Array();
+      var marches = it.p.marches || new Array();
+      for (var j = 0; j < marches.length; j++) {
+        if (marches[j].pair) {
+          mList.push(marches[j].pair + " [" + (marches[j].troopStatsSummary || "") + "]");
+        }
+      }
+      rows.push(new Array(idx + 1, it.p.id, it.p.nick, it.p.power, it.pts, mList.join(" | ")));
+    }
+    var csv = "\uFEFF" + rows.map(function(r) { return r.join(";"); }).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(new Array(csv), { type: "text/csv;charset=utf-8;" }));
+    a.download = "RoK_1858.csv";
+    a.click();
+  }
+
+  function showNote(id, txt) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.remove("hidden");
+  }
+
+  loadCloud(false);
+</script>
+</body>
+</html>
