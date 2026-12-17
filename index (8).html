@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAS Tester v4.0 — Проверка Google Apps Script</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --error: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 110px;
+      resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .col { flex: 1; }
+    .col-sm { width: 150px; flex-shrink: 0; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.secondary:hover { background: rgba(255, 255, 255, 0.05); }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: var(--border);
+    }
+    .status-ok { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .status-err { background: rgba(239, 68, 68, 0.2); color: var(--error); }
+    .status-warn { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      max-height: 360px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Проверка веб-приложения Google Apps Script</h1>
+      <span class="badge">v4.0</span>
+    </header>
+
+    <div class="card">
+      <div style="margin-bottom: 14px;">
+        <label for="gasUrl">URL веб-приложения (Web App URL /exec)</label>
+        <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="hint">URL автоматически сохраняется в localStorage вашего браузера.</div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm">
+          <label for="httpMethod">Метод</label>
+          <select id="httpMethod">
+            <option value="GET">GET</option>
+            <option value="POST" selected>POST</option>
+          </select>
+        </div>
+        <div class="col-sm">
+          <label for="fetchMode">Режим CORS</label>
+          <select id="fetchMode">
+            <option value="cors" selected>cors (читать ответ)</option>
+            <option value="no-cors">no-cors (слепая отправка)</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="queryParams">Query-параметры (для GET/POST)</label>
+          <input type="text" id="queryParams" placeholder="action=ping&source=github" value="action=test" />
+        </div>
+      </div>
+
+      <div>
+        <label for="payload">Тело запроса JSON (только для POST)</label>
+        <textarea id="payload">{
+  "action": "test",
+  "version": "4.0",
+  "message": "Проверка связи с GitHub Pages"
+}</textarea>
+        <div class="hint">Отправляется с заголовком <code>text/plain;charset=utf-8</code> во избежание preflight OPTIONS-запросов в GAS.</div>
+      </div>
+
+      <div class="actions">
+        <button id="sendBtn">Отправить запрос</button>
+        <button id="pingBtn" class="secondary">Быстрый GET-пинг</button>
+        <button id="clearBtn" class="secondary">Очистить лог</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="status-bar">
+        <span>Статус: <span id="statusBadge" class="status-pill">Ожидание</span></span>
+        <span id="latencyText" style="color: var(--muted);">Время: —</span>
+      </div>
+      <pre id="outputBox">Здесь появится ответ от doGet(e) или doPost(e)...</pre>
+    </div>
+  </div>
+
+  <script>
+    const gasUrlInput = document.getElementById("gasUrl");
+    const httpMethodSelect = document.getElementById("httpMethod");
+    const fetchModeSelect = document.getElementById("fetchMode");
+    const queryParamsInput = document.getElementById("queryParams");
+    const payloadTextarea = document.getElementById("payload");
+    const sendBtn = document.getElementById("sendBtn");
+    const pingBtn = document.getElementById("pingBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusBadge = document.getElementById("statusBadge");
+    const latencyText = document.getElementById("latencyText");
+    const outputBox = document.getElementById("outputBox");
+
+    const STORAGE_KEY = "gas_tester_v4_url";
+
+    // Загрузка сохраненного URL
+    const savedUrl = localStorage.getItem(STORAGE_KEY);
+    if (savedUrl) {
+      gasUrlInput.value = savedUrl;
+    }
+
+    gasUrlInput.addEventListener("input", () => {
+      localStorage.setItem(STORAGE_KEY, gasUrlInput.value.trim());
+    });
+
+    function setStatus(text, type) {
+      statusBadge.textContent = text;
+      statusBadge.className = "status-pill";
+      if (type === "ok") statusBadge.classList.add("status-ok");
+      if (type === "err") statusBadge.classList.add("status-err");
+      if (type === "warn") statusBadge.classList.add("status-warn");
+    }
+
+    function buildTargetUrl(baseUrl, queryStr) {
+      const urlObj = new URL(baseUrl);
+      if (queryStr && queryStr.trim()) {
+        const cleanQuery = queryStr.trim().replace(/^\?/, "");
+        const params = new URLSearchParams(cleanQuery);
+        params.forEach((value, key) => {
+          urlObj.searchParams.set(key, value);
+        });
+      }
+      return urlObj.toString();
+    }
+
+    async function executeRequest(overrideMethod = null) {
+      const rawUrl = gasUrlInput.value.trim();
+      if (!rawUrl) {
+        setStatus("Ошибка URL", "err");
+        outputBox.textContent = "Введите корректный URL развернутого веб-приложения Google Apps Script (/exec).";
+        return;
+      }
+
+      let targetUrl;
+      try {
+        targetUrl = buildTargetUrl(rawUrl, queryParamsInput.value);
+      } catch (err) {
+        setStatus("Некорректный URL", "err");
+        outputBox.textContent = "Ошибка разбора URL: " + err.message;
+        return;
+      }
+
+      const method = overrideMethod || httpMethodSelect.value;
+      const mode = fetchModeSelect.value;
+
+      const options = {
+        method: method,
+        mode: mode,
+        redirect: "follow"
+      };
+
+      if (method === "POST") {
+        const rawBody = payloadTextarea.value.trim();
+        if (rawBody) {
+          try {
+            JSON.parse(rawBody);
+          } catch (e) {
+            setStatus("Ошибка JSON", "err");
+            outputBox.textContent = "Невалидный JSON в теле запроса: " + e.message;
+            return;
+          }
+          options.headers = {
+            "Content-Type": "text/plain;charset=utf-8"
+          };
+          options.body = rawBody;
+        }
+      }
+
+      sendBtn.disabled = true;
+      pingBtn.disabled = true;
+      setStatus("Выполняется...", "warn");
+      latencyText.textContent = "Время: ...";
+      outputBox.textContent = `Отправка ${method} запроса на:\n${targetUrl}`;
+
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(targetUrl, options);
+        const elapsed = Math.round(performance.now() - startTime);
+        latencyText.textContent = `Время: ${elapsed} мс`;
+
+        if (mode === "no-cors") {
+          setStatus("Отправлено (opaque)", "warn");
+          outputBox.textContent = "Запрос отправлен в режиме no-cors. Браузер скрыл тело и код ответа, проверьте логи выполнения (Executions) в редакторе Apps Script.";
+          return;
+        }
+
+        const rawText = await response.text();
+        let formattedOutput = rawText;
+
+        try {
+          const parsedJson = JSON.parse(rawText);
+          formattedOutput = JSON.stringify(parsedJson, null, 2);
+        } catch (_) {
+          // Ответ не является JSON (например, HTML-страница ошибки Google)
+        }
+
+        if (response.ok) {
+          setStatus(`HTTP ${response.status} OK`, "ok");
+        } else {
+          setStatus(`HTTP ${response.status}`, "err");
+        }
+
+        outputBox.textContent = formattedOutput || "(Пустой ответ от сервера)";
+      } catch (networkErr) {
+        const elapsed = Math.round(performance.now() - startTime);
+        latencyText.textContent = `Время: ${elapsed} мс`;
+        setStatus("Сетевая ошибка / CORS", "err");
+        outputBox.textContent =
+          `Не удалось выполнить запрос: ${networkErr.message}\n\n` +
+          `Частые причины в Google Apps Script:\n` +
+          `1. В настройках развертывания (Deploy) не выбрано «У кого есть доступ: Все» (Anyone).\n` +
+          `2. В коде GAS возникла необработанная ошибка (Google возвращает HTML-страницу без CORS-заголовков).\n` +
+          `3. Указан URL /dev вместо опубликованного /exec.`;
+      } finally {
+        sendBtn.disabled = false;
+        pingBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", () => executeRequest());
+    pingBtn.addEventListener("click", () => executeRequest("GET"));
+    clearBtn.addEventListener("click", () => {
+      setStatus("Ожидание", "");
+      latencyText.textContent = "Время: —";
+      outputBox.textContent = "Лог очищен.";
+    });
+  </script>
+</body>
+</html>
