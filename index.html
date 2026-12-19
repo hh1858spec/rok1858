@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoK #1858 — Портал Альянса</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6;
+    --gold: #f59e0b; --green: #10b981; --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 18px; font-weight: 700; color: var(--gold); }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav button { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .nav button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .container { max-width: 1440px; margin: 20px auto; padding: 0 15px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 13px; margin-top: 4px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { opacity: 0.9; }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+  .hidden { display: none !important; }
+  .badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #334155; }
+  .badge-officer { background: var(--gold); color: #000; }
+  .march-slot { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: rgba(15,23,42,0.6); }
+  .march-slot.special { border-color: var(--gold); }
+  .thumb-row { display: flex; gap: 6px; margin-top: 6px; }
+  .thumb-box { width: 64px; height: 64px; border: 1px dashed var(--border); border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); text-align: center; background: #090d16; cursor: pointer; position: relative; }
+  .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+  .player-row { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--card); }
+  .slots-7 { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+  .mini-cell { border: 1px solid var(--border); border-radius: 6px; padding: 6px; background: var(--bg); font-size: 11px; min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
+  .mini-cell.empty { opacity: 0.45; border-style: dashed; align-items: center; justify-content: center; color: var(--muted); }
+  .mini-imgs { display: flex; gap: 3px; margin: 4px 0; }
+  .mini-imgs img { width: 42px; height: 42px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); cursor: zoom-in; }
+
+  /* Ковчег Осириса: боковые списки и карта */
+  .aoo-board { display: grid; grid-template-columns: 225px 1fr 225px; gap: 12px; align-items: start; margin-top: 12px; }
+  @media (max-width: 1150px) { .aoo-board { grid-template-columns: 1fr; } }
+  .aoo-col { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 8px; }
+  .aoo-col-head { text-align: center; font-weight: 800; font-size: 13px; padding: 6px; border-radius: 6px; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .aoo-col-head.isis { background: linear-gradient(90deg, #1d4ed8, #2563eb); color: #fff; }
+  .aoo-col-head.set { background: linear-gradient(90deg, #b91c1c, #dc2626); color: #fff; }
+  .aoo-slot-row { display: flex; gap: 4px; margin-bottom: 4px; align-items: center; }
+  .aoo-slot-num { width: 20px; font-size: 10px; font-weight: 700; text-align: center; color: #94a3b8; }
+  .aoo-slot-nick { flex: 1; padding: 4px 6px !important; margin: 0 !important; font-size: 11px !important; border-radius: 4px !important; font-weight: 600; }
+  .aoo-slot-time { width: 48px !important; padding: 4px 3px !important; margin: 0 !important; font-size: 11px !important; text-align: center; border-radius: 4px !important; font-weight: 700; }
+  /* 1-8 Золотые, 9-12 Фиолетовые, 13-15 Синие */
+  .tier-gold .aoo-slot-nick, .tier-gold .aoo-slot-time { background: rgba(245, 158, 11, 0.18); border: 1px solid #f59e0b; color: #fef3c7; }
+  .tier-purple .aoo-slot-nick, .tier-purple .aoo-slot-time { background: rgba(168, 85, 247, 0.18); border: 1px solid #a855f7; color: #f3e8ff; }
+  .tier-blue .aoo-slot-nick, .tier-blue .aoo-slot-time { background: rgba(59, 130, 246, 0.18); border: 1px solid #3b82f6; color: #dbeafe; }
+
+  .aoo-canvas { position: relative; width: 100%; aspect-ratio: 16 / 10; background: radial-gradient(circle at 50% 50%, #e2e8f0 0%, #cbd5e1 100%); border: 2px solid #f59e0b; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.6); user-select: none; touch-action: none; }
+  .aoo-canvas svg.map-svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .aoo-bldg { position: absolute; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.84); border: 1px solid #fbbf24; color: #fef3c7; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; pointer-events: none; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+  .aoo-bldg.ark { background: #78350f; border: 1.5px solid #fde047; font-size: 11px; padding: 3px 8px; }
+  .aoo-pin { position: absolute; transform: translate(-50%, -50%); background: #0f172a; border: 1.5px solid #fff; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.75); z-index: 10; transition: transform 0.1s; touch-action: none; }
+  .aoo-pin:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+  .aoo-pin.isis { border-color: #3b82f6; color: #eff6ff; }
+  .aoo-pin.set { border-color: #ef4444; color: #fef2f2; }
+  .aoo-pin.ally-focus { box-shadow: 0 0 0 2px #f59e0b, 0 4px 10px rgba(0,0,0,0.8); }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 15px; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚔️ RoK #1858 — Портал Альянса <span id="roleBadge" class="badge hidden"></span></div>
+  <div class="nav hidden" id="mainNav">
+    <button class="active" onclick="switchTab('profile', this)">1. Моя анкета (7 маршей)</button>
+    <button onclick="switchTab('roster', this)">2. База альянса</button>
+    <button onclick="switchTab('aoo', this)">3. Ковчег Осириса</button>
+    <button id="btnOfficerTab" class="hidden" onclick="switchTab('officer', this)">⚙️ Офицеры</button>
+    <button onclick="logout()" style="border-color:var(--red);color:var(--red)">Выход</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ЭКРАН ВХОДА -->
+  <div id="loginScreen" class="card" style="max-width:420px;margin:40px auto;">
+    <h2 style="margin-bottom:10px;">Вход в портал #1858</h2>
+    <label>ID Губернатора *</label>
+    <input type="text" id="loginId" placeholder="Например: 12345678">
+    <label>Игровой Ник *</label>
+    <input type="text" id="loginNick" placeholder="Ваш ник в игре">
+    <label>Код доступа (Альянс или Офицер) *</label>
+    <input type="password" id="loginCode" placeholder="Введите код">
+    <div id="loginStatus" style="color:var(--gold);font-size:12px;margin-top:8px;"></div>
+    <button class="btn" style="width:100%;margin-top:14px;justify-content:center;" onclick="handleLogin()">Войти в портал</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: МОЯ АНКЕТА -->
+  <div id="tab-profile" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3>Профиль губернатора</h3>
+        <div id="officerEditBanner" class="hidden" style="color:var(--gold);font-size:13px;">
+          ✏️ Режим офицера: редактирование игрока <b id="editingTargetLabel"></b>
+          <button class="btn btn-sm" onclick="resetToSelf()">Вернуться к своей анкете</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div><label>ID Губернатора</label><input type="text" id="profId" readonly></div>
+        <div><label>Ник</label><input type="text" id="profNick"></div>
+        <div><label>Мощь (в миллионах, напр. 85.4)</label><input type="number" step="0.1" id="profPower" placeholder="0.0"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🤖 Автозаполнение по 3 скриншотам (Gemini Vision)</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Загрузите скриншоты из игры — ИИ распознает все 7 связок, просуммирует характеристики вооружений и посвящений.</p>
+      <div class="grid-3">
+        <div class="march-slot">
+          <b>1. Скрин выкладок (7 пар + навыки)</b>
+          <input type="file" accept="image/*" onchange="handleGlobalUpload(event, 1)">
+          <div id="prevScreen1" style="margin-top:6px;"></div>
+          <button class="btn btn-gold btn-sm" style="margin-top:6px;width:100%;" onclick="runAiAnalyze('marches')">✨ Распознать 7 маршей</button>
+        </div>
+        <div class="march-slot">
+          <b>2. Скрин вооружений (статы)</b>
+          <input type="file" accept="image/*" onchange="handleGlobalUpload(event, 2)">
+          <div id="prevScreen2" style="margin-top:6px;"></div>
+          <button class="btn btn-gold btn-sm" style="margin-top:6px;width:100%;" onclick="runAiAnalyze('armaments')">✨ Просуммировать вооружения</button>
+        </div>
+        <div class="march-slot">
+          <b>3. Скрин посвящений и снаряжения</b>
+          <input type="file" accept="image/*" onchange="handleGlobalUpload(event, 3)">
+          <div id="prevScreen3" style="margin-top:6px;"></div>
+          <button class="btn btn-gold btn-sm" style="margin-top:6px;width:100%;" onclick="runAiAnalyze('inscriptions')">✨ Просуммировать посвящения</button>
+        </div>
+      </div>
+      <div id="aiSummaryBox" class="hidden" style="margin-top:10px;padding:10px;background:#0f172a;border:1px solid var(--gold);border-radius:6px;font-size:12px;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3>⚔️ Боевые слоты (5 основных + Деф пачка + Ралли марш)</h3>
+        <button class="btn btn-green" onclick="saveProfile()">💾 Сохранить анкету в облако</button>
+      </div>
+      <div id="marchesContainer" class="grid-2"></div>
+      <button class="btn btn-green" style="margin-top:14px;width:100%;justify-content:center;" onclick="saveProfile()">💾 Сохранить все изменения</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: БАЗА АЛЬЯНСА -->
+  <div id="tab-roster" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3>🏆 Состав альянса #1858 (по убыванию мощи)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="filterSearch" placeholder="Поиск по нику или ID..." style="width:200px;margin:0;" oninput="renderRoster()">
+          <input type="number" id="filterMinPower" placeholder="Мин. мощь (M)..." style="width:140px;margin:0;" oninput="renderRoster()">
+          <button class="btn btn-sm" onclick="loadServerData()">🔄 Обновить</button>
+        </div>
+      </div>
+    </div>
+    <div id="rosterList"></div>
+  </div>
+
+  <!-- ВКЛАДКА 3: КОВЧЕГ ОСИРИСА -->
+  <div id="tab-aoo" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="aooSubTabs"></div>
+        <div id="aooSideBadge" class="badge" style="font-size:12px;padding:5px 10px;"></div>
+        <div id="aooOfficerControls" class="hidden" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="aooTitleInput" style="width:180px;margin:0;" placeholder="Название вкладки">
+          <select id="aooSideSelect" style="width:205px;margin:0;" onchange="changeAooSide()">
+            <option value="ISIS">Дислокация: Исида (Верх-Лево)</option>
+            <option value="SET">Дислокация: Сет (Низ-Право)</option>
+          </select>
+          <button class="btn btn-gold btn-sm" onclick="openAddMarkerModal()">➕ Добавить марш</button>
+          <button class="btn btn-green btn-sm" onclick="saveAooTab()">💾 Сохранить состав</button>
+        </div>
+      </div>
+
+      <div class="aoo-board">
+        <!-- ЛЕВЫЙ СТОЛБИК (ИСИДА - 15 ИГРОКОВ) -->
+        <div class="aoo-col">
+          <div class="aoo-col-head isis" id="leftColHeader">🔷 ИСИДА (15)</div>
+          <div id="aooLeftList"></div>
+        </div>
+
+        <!-- ЦЕНТРАЛЬНАЯ ИГРОВАЯ КАРТА -->
+        <div>
+          <div class="aoo-canvas" id="aooMapArea" onclick="mapClickAdd(event)">
+            <svg class="map-svg" viewBox="0 0 1000 625" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="islandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6b8e55"/>
+                  <stop offset="28%" stop-color="#a8b865"/>
+                  <stop offset="48%" stop-color="#e2b475"/>
+                  <stop offset="82%" stop-color="#d9965b"/>
+                  <stop offset="100%" stop-color="#c96d42"/>
+                </linearGradient>
+                <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
+                </filter>
+              </defs>
+              <g stroke="#cbd5e1" stroke-width="1" opacity="0.6">
+                <line x1="0" y1="312" x2="1000" y2="312"/><line x1="500" y1="0" x2="500" y2="625"/>
+                <line x1="150" y1="0" x2="850" y2="625"/><line x1="850" y1="0" x2="150" y2="625"/>
+              </g>
+              <path d="M 160,125 C 155,75 210,55 275,65 C 335,75 360,115 385,115 C 430,115 470,80 545,88 C 630,98 700,130 785,140 C 865,150 935,195 950,275 C 965,355 955,445 915,495 C 875,545 810,565 735,545 C 665,525 600,490 525,495 C 450,500 385,465 335,415 C 285,365 245,335 205,295 C 165,255 135,215 155,175 Z"
+                    fill="url(#islandGrad)" stroke="#9a6b43" stroke-width="5" filter="url(#shadow)"/>
+              <path d="M 165,110 C 175,65 255,58 315,75 C 365,90 380,145 340,175 C 295,205 185,190 165,145 Z"
+                    fill="#4b7b78" opacity="0.55"/>
+              <g fill="#8c5832" opacity="0.28">
+                <ellipse cx="465" cy="245" rx="48" ry="18" transform="rotate(-15 465 245)"/>
+                <ellipse cx="620" cy="220" rx="42" ry="14" transform="rotate(12 620 220)"/>
+                <ellipse cx="485" cy="365" rx="52" ry="16" transform="rotate(18 485 365)"/>
+                <ellipse cx="685" cy="340" rx="55" ry="20" transform="rotate(-10 685 340)"/>
+                <ellipse cx="360" cy="285" rx="38" ry="14" transform="rotate(25 360 285)"/>
+              </g>
+              <!-- ЗНАМЯ ИСИДЫ -->
+              <g transform="translate(225, 25)" filter="url(#shadow)">
+                <path d="M 0,0 L 76,0 L 76,88 L 38,115 L 0,88 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>
+                <path d="M 22,22 C 18,45 28,55 38,55 C 48,55 58,45 54,22 C 50,35 45,38 38,38 C 31,38 26,35 22,22 Z" fill="#fff"/>
+                <circle cx="38" cy="30" r="8" fill="#fff"/>
+                <path d="M 26,58 L 50,58 L 54,74 L 22,74 Z" fill="#fff"/>
+              </g>
+              <!-- ЗНАМЯ СЕТА -->
+              <g transform="translate(775, 395)" filter="url(#shadow)">
+                <path d="M 0,0 L 76,0 L 76,88 L 38,115 L 0,88 Z" fill="#dc2626" stroke="#fecaca" stroke-width="3"/>
+                <path d="M 24,25 L 38,18 L 52,25 L 46,48 L 56,68 L 20,68 L 30,48 Z" fill="#fff"/>
+                <circle cx="38" cy="36" r="6" fill="#dc2626"/>
+              </g>
+            </svg>
+
+            <!-- 13 ИГРОВЫХ ПОСТРОЕК -->
+            <div class="aoo-bldg" style="left:26%;top:26%;">🏛️ Храм Исиды</div>
+            <div class="aoo-bldg" style="left:81%;top:62%;">🏛️ Храм Сета</div>
+            <div class="aoo-bldg ark" style="left:53%;top:43%;">⚰️ КОВЧЕГ ОСИРИСА</div>
+            <div class="aoo-bldg" style="left:33%;top:46%;">⚡ Обелиск Исиды 1</div>
+            <div class="aoo-bldg" style="left:46%;top:72%;">⚡ Обелиск Исиды 2</div>
+            <div class="aoo-bldg" style="left:72%;top:33%;">⚡ Обелиск Сета 1</div>
+            <div class="aoo-bldg" style="left:75%;top:50%;">⚡ Обелиск Сета 2</div>
+            <div class="aoo-bldg" style="left:39%;top:35%;">⚔️ Алтарь Войны (Л)</div>
+            <div class="aoo-bldg" style="left:67%;top:46%;">⚔️ Алтарь Войны (П)</div>
+            <div class="aoo-bldg" style="left:59%;top:31%;">🏥 Застава (Верх)</div>
+            <div class="aoo-bldg" style="left:49%;top:57%;">🏥 Застава (Низ)</div>
+            <div class="aoo-bldg" style="left:53%;top:21%;">✨ Небесный Алтарь</div>
+            <div class="aoo-bldg" style="left:62%;top:62%;">🏜️ Алтарь Пустыни</div>
+
+            <div id="aooMarkersLayer"></div>
+          </div>
+          <p style="font-size:11px;color:#94a3b8;margin-top:6px;text-align:center;">
+            💡 Офицер: перетаскивайте метки мышкой/пальцем по карте, кликните по карте для добавления новой метки или кликните по метке для правки имени и символа.
+          </p>
+        </div>
+
+        <!-- ПРАВЫЙ СТОЛБИК (СЕТ - 15 ИГРОКОВ) -->
+        <div class="aoo-col">
+          <div class="aoo-col-head set" id="rightColHeader">🔶 СЕТ (15)</div>
+          <div id="aooRightList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ПАНЕЛЬ ОФИЦЕРА -->
+  <div id="tab-officer" class="hidden">
+    <div class="card" style="max-width:600px;">
+      <h3>⚙️ Настройки портала (Только для офицеров)</h3>
+      <label>URL веб-приложения Google Apps Script (/exec)</label>
+      <input type="text" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-sm" style="margin-top:6px;" onclick="saveGasUrl()">Сохранить URL скрипта</button>
+      <hr style="border-color:var(--border);margin:16px 0;">
+      <label>Код доступа для игроков альянса</label>
+      <input type="text" id="cfgAllianceCode">
+      <label>Код доступа для офицеров</label>
+      <input type="text" id="cfgOfficerCode">
+      <button class="btn btn-gold" style="margin-top:12px;" onclick="updateServerCodes()">🔐 Обновить коды доступа в облаке</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ/РЕДАКТИРОВАТЬ МАРШ НА КАРТЕ (БЕЗ X/Y) -->
+<div id="aooModal" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="aooModalTitle">Участник / марш на карте</h3>
+    <input type="hidden" id="mEditIdx">
+    <input type="hidden" id="mPosX">
+    <input type="hidden" id="mPosY">
+    <label>Имя участника или подпись метки</label>
+    <input type="text" id="mPlayerNick" list="playersDatalist" placeholder="Выберите из списка или впишите вручную">
+    <datalist id="playersDatalist"></datalist>
+    <label>Символ рода войск</label>
+    <select id="mTroop">
+      <option value="🐎">🐎 Кавалерия</option>
+      <option value="🏹">🏹 Лучники</option>
+      <option value="🛡️">🛡️ Пехота</option>
+      <option value="👑">👑 Лидерство</option>
+      <option value="🚩">🚩 Флаг / Сбор</option>
+    </select>
+    <label>Спец-роль (необязательно)</label>
+    <select id="mRole">
+      <option value="">Без спец-роли</option>
+      <option value="🛡️">🛡️ Дефер (Гарнизон)</option>
+      <option value="📯">📯 Ралли (Сбор)</option>
+    </select>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+      <button class="btn btn-red btn-sm hidden" id="btnDeleteMarker" onclick="deleteAooMarker()">Удалить</button>
+      <button class="btn btn-sm" style="background:#475569;" onclick="closeAooModal()">Отмена</button>
+      <button class="btn btn-green btn-sm" onclick="confirmAooMarker()">Применить</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КАРТИНКИ -->
+<div id="imgModal" class="modal hidden" onclick="this.classList.add('hidden')">
+  <img id="imgModalSrc" style="max-width:95vw;max-height:90vh;border-radius:8px;border:2px solid var(--gold);">
+</div>
+
+<script>
+const DEFAULT_GAS_URL = "";
+let GAS_URL = localStorage.getItem("rok1858_gas_url") || DEFAULT_GAS_URL;
+
+function createEmptyList15() {
+  return Array.from({ length: 15 }, () => ({ nick: "", time: "" }));
+}
+
+let state = {
+  user: null,
+  editingId: null,
+  players: {},
+  authCodes: { alliance: "1858", officer: "admin1858" },
+  aooTabs: [
+    { tabIndex: 0, title: "Ковчег — Основа #1", side: "ISIS", markers: [], leftList: createEmptyList15(), rightList: createEmptyList15() },
+    { tabIndex: 1, title: "Ковчег — Состав #2", side: "SET", markers: [], leftList: createEmptyList15(), rightList: createEmptyList15() },
+    { tabIndex: 2, title: "Ковчег — Тренировка #3", side: "ISIS", markers: [], leftList: createEmptyList15(), rightList: createEmptyList15() }
+  ],
+  activeAooIdx: 0,
+  currentProfile: null
+};
+
+const SLOT_NAMES = [
+  "Марш #1 (Основной)", "Марш #2 (Основной)", "Марш #3 (Основной)",
+  "Марш #4 (Основной)", "Марш #5 (Основной)",
+  "🛡️ ДЕФ ПАЧКА (Гарнизон)", "📯 РАЛЛИ МАРШ (Сбор)"
+];
+
+function compressImage(file, maxW = 1100) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function apiPost(payload) {
+  if (!GAS_URL) {
+    alert("Не указан URL Google Apps Script! Зайдите в Панель Офицера и вставьте ссылку /exec.");
+    return null;
+  }
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+async function loadServerData() {
+  if (!GAS_URL) return;
+  try {
+    const res = await fetch(GAS_URL);
+    const data = await res.json();
+    if (data.status === "ok") {
+      state.players = data.players || {};
+      if (data.authCodes) state.authCodes = data.authCodes;
+      if (data.aooTabs && data.aooTabs.length === 3) state.aooTabs = data.aooTabs;
+      updatePlayersDatalist();
+      renderRoster();
+      renderAooTab();
+    }
+  } catch (e) { console.error("Ошибка загрузки из GAS:", e); }
+}
+
+async function handleLogin() {
+  const id = document.getElementById("loginId").value.trim();
+  const nick = document.getElementById("loginNick").value.trim();
+  const code = document.getElementById("loginCode").value.trim();
+  const st = document.getElementById("loginStatus");
+
+  if (!id || !nick || !code) { st.textContent = "Заполните все поля!"; return; }
+  st.textContent = "Проверка доступа...";
+  await loadServerData();
+
+  let isOfficer = false;
+  if (code === state.authCodes.officer) isOfficer = true;
+  else if (code === state.authCodes.alliance) isOfficer = false;
+  else { st.textContent = "❌ Неверный код доступа!"; return; }
+
+  state.user = { id, nick, isOfficer };
+  state.editingId = id;
+
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("mainNav").classList.remove("hidden");
+  const badge = document.getElementById("roleBadge");
+  badge.classList.remove("hidden");
+  badge.textContent = isOfficer ? "ОФИЦЕР" : "ИГРОК";
+  if (isOfficer) {
+    badge.classList.add("badge-officer");
+    document.getElementById("btnOfficerTab").classList.remove("hidden");
+    document.getElementById("aooOfficerControls").classList.remove("hidden");
+    document.getElementById("cfgGasUrl").value = GAS_URL;
+    document.getElementById("cfgAllianceCode").value = state.authCodes.alliance;
+    document.getElementById("cfgOfficerCode").value = state.authCodes.officer;
+  }
+
+  initEmptyOrExistingProfile(id, nick);
+  switchTab("profile", document.querySelector(".nav button"));
+}
+
+function logout() { location.reload(); }
+
+function switchTab(tabName, btn) {
+  ["profile", "roster", "aoo", "officer"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
+  document.getElementById("tab-" + tabName).classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (tabName === "roster") renderRoster();
+  if (tabName === "aoo") renderAooTab();
+}
+
+function initEmptyOrExistingProfile(id, defaultNick) {
+  const existing = state.players[id];
+  const marches = [];
+  for (let i = 0; i < 7; i++) {
+    const m = (existing && existing.marches && existing.marches[i]) || {};
+    marches.push({
+      pair: m.pair || "", skills: m.skills || "", troopType: m.troopType || "Кавалерия",
+      armStats: m.armStats || "", gearStats: m.gearStats || "",
+      pairImg: m.pairImg || "", armImg: m.armImg || "", gearImg: m.gearImg || ""
+    });
+  }
+  state.currentProfile = {
+    id: id,
+    nick: (existing && existing.nick) || defaultNick || "",
+    power: (existing && existing.power) || "",
+    screen1Url: (existing && existing.screen1Url) || "",
+    screen2Url: (existing && existing.screen2Url) || "",
+    screen3Url: (existing && existing.screen3Url) || "",
+    marches
+  };
+
+  document.getElementById("profId").value = state.currentProfile.id;
+  document.getElementById("profNick").value = state.currentProfile.nick;
+  document.getElementById("profPower").value = state.currentProfile.power;
+
+  const banner = document.getElementById("officerEditBanner");
+  if (state.user.isOfficer && id !== state.user.id) {
+    banner.classList.remove("hidden");
+    document.getElementById("editingTargetLabel").textContent = `${state.currentProfile.nick} (${id})`;
+  } else banner.classList.add("hidden");
+
+  renderGlobalPreviews();
+  renderMarchSlots();
+}
+
+function resetToSelf() { initEmptyOrExistingProfile(state.user.id, state.user.nick); }
+
+function renderGlobalPreviews() {
+  [1, 2, 3].forEach(num => {
+    const url = state.currentProfile["screen" + num + "Url"];
+    document.getElementById("prevScreen" + num).innerHTML = url
+      ? `<img src="${url}" style="height:55px;border-radius:4px;cursor:zoom-in;" onclick="showImg('${url}')">` : "";
+  });
+}
+
+async function handleGlobalUpload(ev, num) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  state.currentProfile["screen" + num + "Url"] = await compressImage(file);
+  renderGlobalPreviews();
+}
+
+async function runAiAnalyze(mode) {
+  const mapNum = { marches: 1, armaments: 2, inscriptions: 3 };
+  const imgData = state.currentProfile["screen" + mapNum[mode] + "Url"];
+  if (!imgData || !imgData.startsWith("data:image")) {
+    alert("Сначала выберите новый файл скриншота с устройства в этом блоке!");
+    return;
+  }
+  const box = document.getElementById("aiSummaryBox");
+  box.classList.remove("hidden");
+  box.textContent = "⏳ Gemini анализирует скриншот, подождите 5–10 секунд...";
+
+  const res = await apiPost({ action: "analyzeScreen", mode, image: imgData });
+  if (!res || res.status !== "ok") {
+    box.textContent = "❌ Ошибка ИИ: " + (res ? res.message : "нет ответа");
+    return;
+  }
+
+  if (mode === "marches" && Array.isArray(res.data)) {
+    res.data.forEach((item, idx) => {
+      if (idx < 7 && item.pair) {
+        state.currentProfile.marches[idx].pair = item.pair;
+        state.currentProfile.marches[idx].skills = item.skills || "5555";
+        if (item.troopType) state.currentProfile.marches[idx].troopType = item.troopType;
+      }
+    });
+    box.textContent = "✅ Связки командиров и навыки успешно заполнены! Проверьте слоты ниже.";
+  } else {
+    const summary = res.data.summary || "Параметры распознаны";
+    box.innerHTML = `✅ <b>Сводка ИИ:</b> ${summary}`;
+    (res.data.marches || []).forEach(m => {
+      const idx = Number(m.slotIndex) || 0;
+      if (idx < 7) {
+        if (mode === "armaments" && m.armStats) state.currentProfile.marches[idx].armStats = m.armStats;
+        if (mode === "inscriptions" && m.gearStats) state.currentProfile.marches[idx].gearStats = m.gearStats;
+      }
+    });
+  }
+  renderMarchSlots();
+}
+
+function renderMarchSlots() {
+  const wrap = document.getElementById("marchesContainer");
+  wrap.innerHTML = "";
+  state.currentProfile.marches.forEach((m, idx) => {
+    const isSpec = idx >= 5;
+    wrap.innerHTML += `
+      <div class="march-slot ${isSpec ? 'special' : ''}">
+        <b style="color:${isSpec ? 'var(--gold)' : 'var(--accent)'}">${SLOT_NAMES[idx]}</b>
+        <div class="grid-2">
+          <div><label>Пара командиров</label><input type="text" value="${m.pair}" onchange="state.currentProfile.marches[${idx}].pair=this.value" placeholder="Пусто (если нет)"></div>
+          <div><label>Навыки / Род войск</label>
+            <div style="display:flex;gap:4px;">
+              <input type="text" style="width:45%" value="${m.skills}" onchange="state.currentProfile.marches[${idx}].skills=this.value" placeholder="5555">
+              <select style="width:55%" onchange="state.currentProfile.marches[${idx}].troopType=this.value">
+                ${["Кавалерия","Пехота","Лучники","Лидерство"].map(t => `<option ${m.troopType===t?'selected':''}>${t}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+        <label>Вооружения и строй (сумма параметров)</label>
+        <input type="text" value="${m.armStats}" onchange="state.currentProfile.marches[${idx}].armStats=this.value" placeholder="Например: Клин | Атака +18%, Защита +12%">
+        <label>Посвящения и снаряжение (сумма параметров)</label>
+        <input type="text" value="${m.gearStats}" onchange="state.currentProfile.marches[${idx}].gearStats=this.value" placeholder="Например: Неудержимый | Крит 4/8, Культ 12">
+        <div class="thumb-row">
+          ${renderThumbPicker(idx, 'pairImg', '1. Пара')}
+          ${renderThumbPicker(idx, 'armImg', '2. Вооруж.')}
+          ${renderThumbPicker(idx, 'gearImg', '3. Снаряж.')}
+        </div>
+      </div>`;
+  });
+}
+
+function renderThumbPicker(idx, field, label) {
+  const src = state.currentProfile.marches[idx][field];
+  return `<label class="thumb-box" style="margin:0;" title="Загрузить мини-скрин: ${label}">
+    ${src ? `<img src="${src}">` : label}
+    <input type="file" accept="image/*" class="hidden" onchange="uploadSlotThumb(event, ${idx}, '${field}')">
+  </label>`;
+}
+
+async function uploadSlotThumb(ev, idx, field) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  state.currentProfile.marches[idx][field] = await compressImage(file, 450);
+  renderMarchSlots();
+}
+
+async function saveProfile() {
+  state.currentProfile.nick = document.getElementById("profNick").value.trim();
+  state.currentProfile.power = Number(document.getElementById("profPower").value) || 0;
+  const res = await apiPost({ action: "savePlayer", player: state.currentProfile });
+  if (res && res.status === "ok") {
+    state.players[state.currentProfile.id] = res.player;
+    updatePlayersDatalist();
+    alert("✅ Анкета и скриншоты сохранены в облако!");
+  } else alert("❌ Ошибка сохранения: " + (res ? res.message : ""));
+}
+
+function renderRoster() {
+  const search = (document.getElementById("filterSearch").value || "").toLowerCase();
+  const minPow = Number(document.getElementById("filterMinPower").value) || 0;
+  const list = Object.values(state.players)
+    .filter(p => (Number(p.power) || 0) >= minPow &&
+      ((p.nick || "").toLowerCase().includes(search) || String(p.id).includes(search)))
+    .sort((a, b) => (Number(b.power) || 0) - (Number(a.power) || 0));
+
+  const wrap = document.getElementById("rosterList");
+  if (!list.length) { wrap.innerHTML = `<div class="card">Нет игроков по заданному фильтру.</div>`; return; }
+
+  wrap.innerHTML = list.map((p, idx) => {
+    const cells = [];
+    for (let i = 0; i < 7; i++) {
+      const m = (p.marches && p.marches[i]) || {};
+      const title = i === 5 ? "🛡️ ДЕФ" : (i === 6 ? "📯 РАЛЛИ" : `Марш #${i + 1}`);
+      if (!m.pair && !m.pairImg && !m.armImg && !m.gearImg) {
+        cells.push(`<div class="mini-cell empty"><div>${title}</div><div>Пустой слот</div></div>`);
+      } else {
+        const imgs = [m.pairImg || p.screen1Url, m.armImg || p.screen2Url, m.gearImg || p.screen3Url]
+          .filter(Boolean).slice(0, 3)
+          .map(src => `<img src="${src}" onclick="showImg('${src}')" title="Увеличить">`).join("");
+        cells.push(`<div class="mini-cell">
+          <div><b style="color:var(--gold)">${title}</b> • ${m.troopType || ""}</div>
+          <div style="font-weight:700;margin:2px 0;">${m.pair || "—"} <span class="badge">${m.skills || ""}</span></div>
+          <div class="mini-imgs">${imgs}</div>
+          <div style="color:#93c5fd;font-size:10px;">⚔️ ${m.armStats || "—"}</div>
+          <div style="color:#fde68a;font-size:10px;">✨ ${m.gearStats || "—"}</div>
+        </div>`);
+      }
+    }
+    const officerBtns = state.user && state.user.isOfficer ? `
+      <button class="btn btn-gold btn-sm" onclick="editOtherPlayer('${p.id}')">✏️ Править</button>
+      <button class="btn btn-red btn-sm" onclick="deleteOtherPlayer('${p.id}')">🗑</button>` : "";
+
+    return `<div class="player-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div><b>#${idx + 1} ${p.nick}</b> <span class="badge">ID: ${p.id}</span> <span class="badge" style="background:var(--green);color:#000;">⚡ ${p.power || 0}M</span></div>
+        <div style="display:flex;gap:6px;align-items:center;"><span style="font-size:11px;color:var(--muted);">Обн: ${p.updatedAt || "—"}</span>${officerBtns}</div>
+      </div>
+      <div class="slots-7">${cells.join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function editOtherPlayer(id) {
+  state.editingId = id;
+  initEmptyOrExistingProfile(id, state.players[id]?.nick || "");
+  switchTab("profile", document.querySelector(".nav button"));
+}
+
+async function deleteOtherPlayer(id) {
+  if (!confirm("Удалить игрока ID " + id + " из базы альянса?")) return;
+  const res = await apiPost({ action: "deletePlayer", id });
+  if (res && res.status === "ok") { delete state.players[id]; renderRoster(); }
+}
+
+function showImg(src) {
+  document.getElementById("imgModalSrc").src = src;
+  document.getElementById("imgModal").classList.remove("hidden");
+}
+
+function updatePlayersDatalist() {
+  document.getElementById("playersDatalist").innerHTML = Object.values(state.players)
+    .map(p => `<option value="${p.nick}">`).join("");
+}
+
+// ============================================================================
+// КОВЧЕГ ОСИРИСА (DRAG-AND-DROP МЕТОК + 15x2 ЦВЕТНЫХ СЛОТОВ С ТАЙМЕРАМИ)
+// ============================================================================
+let dragState = { active: false, idx: -1, moved: false, startX: 0, startY: 0 };
+
+function renderAooTab() {
+  const tabsWrap = document.getElementById("aooSubTabs");
+  tabsWrap.innerHTML = state.aooTabs.map((t, idx) => `
+    <button class="btn btn-sm ${state.activeAooIdx === idx ? 'btn-gold' : ''}"
+            style="${state.activeAooIdx !== idx ? 'background:#334155;' : ''}"
+            onclick="selectAooSubTab(${idx})">${t.title}</button>
+  `).join("");
+
+  const cur = state.aooTabs[state.activeAooIdx];
+  const isOfficer = !!(state.user && state.user.isOfficer);
+
+  const sideBadge = document.getElementById("aooSideBadge");
+  if (cur.side === "SET") {
+    sideBadge.style.background = "#dc2626";
+    sideBadge.textContent = "🔥 Наша дислокация: СЕТ (Низ-Право)";
+  } else {
+    sideBadge.style.background = "#0284c7";
+    sideBadge.textContent = "❄️ Наша дислокация: ИСИДА (Верх-Лево)";
+  }
+
+  if (isOfficer) {
+    document.getElementById("aooTitleInput").value = cur.title;
+    document.getElementById("aooSideSelect").value = cur.side || "ISIS";
+  }
+
+  renderSideColumn("aooLeftList", cur.leftList, "leftList", isOfficer);
+  renderSideColumn("aooRightList", cur.rightList, "rightList", isOfficer);
+
+  const layer = document.getElementById("aooMarkersLayer");
+  layer.innerHTML = (cur.markers || []).map((m, idx) => {
+    const colorClass = cur.side === "SET" ? "set" : "isis";
+    const cursorStyle = isOfficer ? "cursor:grab;" : "cursor:default;";
+    return `<div class="aoo-pin ${colorClass} ally-focus" id="pin-${idx}"
+                 style="left:${m.x}%;top:${m.y}%;${cursorStyle}"
+                 onpointerdown="startPinDrag(event, ${idx})"
+                 title="${isOfficer ? 'Перетащите мышкой/пальцем или кликните для правки' : m.nick}">
+              ${m.role || ""}${m.troop} ${m.nick}
+            </div>`;
+  }).join("");
+}
+
+function startPinDrag(ev, idx) {
+  if (!state.user || !state.user.isOfficer) return;
+  ev.stopPropagation();
+  const pin = ev.currentTarget;
+  pin.setPointerCapture(ev.pointerId);
+  pin.style.cursor = "grabbing";
+  pin.style.zIndex = "50";
+  dragState = { active: true, idx, moved: false, startX: ev.clientX, startY: ev.clientY };
+
+  const onMove = (moveEv) => {
+    if (!dragState.active) return;
+    if (Math.abs(moveEv.clientX - dragState.startX) > 4 || Math.abs(moveEv.clientY - dragState.startY) > 4) {
+      dragState.moved = true;
+    }
+    const rect = document.getElementById("aooMapArea").getBoundingClientRect();
+    const x = Math.max(2, Math.min(98, +(((moveEv.clientX - rect.left) / rect.width) * 100).toFixed(1)));
+    const y = Math.max(4, Math.min(96, +(((moveEv.clientY - rect.top) / rect.height) * 100).toFixed(1)));
+    pin.style.left = x + "%";
+    pin.style.top = y + "%";
+    state.aooTabs[state.activeAooIdx].markers[idx].x = x;
+    state.aooTabs[state.activeAooIdx].markers[idx].y = y;
+  };
+
+  const onUp = (upEv) => {
+    pin.releasePointerCapture(upEv.pointerId);
+    pin.removeEventListener("pointermove", onMove);
+    pin.removeEventListener("pointerup", onUp);
+    pin.style.cursor = "grab";
+    pin.style.zIndex = "10";
+    const wasMoved = dragState.moved;
+    dragState.active = false;
+    if (!wasMoved) openEditMarkerModal(upEv, idx);
+  };
+
+  pin.addEventListener("pointermove", onMove);
+  pin.addEventListener("pointerup", onUp);
+}
+
+function renderSideColumn(containerId, listArr, listKey, isOfficer) {
+  const wrap = document.getElementById(containerId);
+  if (!Array.isArray(listArr)) listArr = [];
+  while (listArr.length < 15) listArr.push({ nick: "", time: "" });
+
+  wrap.innerHTML = listArr.slice(0, 15).map((item, i) => {
+    const tierClass = i < 8 ? "tier-gold" : (i < 12 ? "tier-purple" : "tier-blue");
+    const ro = isOfficer ? "" : "readonly";
+    return `<div class="aoo-slot-row ${tierClass}">
+      <span class="aoo-slot-num">${i + 1}</span>
+      <input type="text" class="aoo-slot-nick" list="playersDatalist" value="${item.nick || ""}" ${ro}
+             placeholder="${i < 8 ? 'Основа' : (i < 12 ? '2-й эшелон' : 'Резерв')}"
+             onchange="updateAooSlot('${listKey}', ${i}, 'nick', this.value)">
+      <input type="text" class="aoo-slot-time" value="${item.time || ""}" ${ro}
+             placeholder="00:00" title="Время"
+             onchange="updateAooSlot('${listKey}', ${i}, 'time', this.value)">
+    </div>`;
+  }).join("");
+}
+
+function updateAooSlot(listKey, index, field, val) {
+  const cur = state.aooTabs[state.activeAooIdx];
+  if (!cur[listKey][index]) cur[listKey][index] = { nick: "", time: "" };
+  cur[listKey][index][field] = val.trim();
+}
+
+function selectAooSubTab(idx) {
+  state.activeAooIdx = idx;
+  renderAooTab();
+}
+
+function changeAooSide() {
+  state.aooTabs[state.activeAooIdx].side = document.getElementById("aooSideSelect").value;
+  renderAooTab();
+}
+
+function mapClickAdd(ev) {
+  if (!state.user || !state.user.isOfficer) return;
+  if (ev.target.classList.contains("aoo-pin")) return;
+  const rect = document.getElementById("aooMapArea").getBoundingClientRect();
+  const x = +(((ev.clientX - rect.left) / rect.width) * 100).toFixed(1);
+  const y = +(((ev.clientY - rect.top) / rect.height) * 100).toFixed(1);
+  openAddMarkerModal(x, y);
+}
+
+function openAddMarkerModal(x, y) {
+  if (!state.user || !state.user.isOfficer) return;
+  const cur = state.aooTabs[state.activeAooIdx];
+  document.getElementById("aooModalTitle").textContent = "Добавить участника на карту";
+  document.getElementById("mEditIdx").value = "-1";
+  document.getElementById("mPlayerNick").value = "";
+  document.getElementById("mTroop").value = "🐎";
+  document.getElementById("mRole").value = "";
+  document.getElementById("mPosX").value = x !== undefined ? x : (cur.side === "SET" ? 78 : 26);
+  document.getElementById("mPosY").value = y !== undefined ? y : (cur.side === "SET" ? 65 : 28);
+  document.getElementById("btnDeleteMarker").classList.add("hidden");
+  document.getElementById("aooModal").classList.remove("hidden");
+}
+
+function openEditMarkerModal(ev, idx) {
+  if (ev) ev.stopPropagation();
+  if (!state.user || !state.user.isOfficer) return;
+  const m = state.aooTabs[state.activeAooIdx].markers[idx];
+  document.getElementById("aooModalTitle").textContent = "Корректировка метки";
+  document.getElementById("mEditIdx").value = idx;
+  document.getElementById("mPlayerNick").value = m.nick;
+  document.getElementById("mTroop").value = m.troop;
+  document.getElementById("mRole").value = m.role || "";
+  document.getElementById("mPosX").value = m.x;
+  document.getElementById("mPosY").value = m.y;
+  document.getElementById("btnDeleteMarker").classList.remove("hidden");
+  document.getElementById("aooModal").classList.remove("hidden");
+}
+
+function closeAooModal() { document.getElementById("aooModal").classList.add("hidden"); }
+
+function confirmAooMarker() {
+  const nick = document.getElementById("mPlayerNick").value.trim();
+  if (!nick) { alert("Укажите ник или подпись метки!"); return; }
+  const cur = state.aooTabs[state.activeAooIdx];
+  const editIdx = Number(document.getElementById("mEditIdx").value);
+  const markerObj = {
+    nick,
+    troop: document.getElementById("mTroop").value,
+    role: document.getElementById("mRole").value,
+    x: Number(document.getElementById("mPosX").value) || 50,
+    y: Number(document.getElementById("mPosY").value) || 50
+  };
+  if (editIdx >= 0) cur.markers[editIdx] = markerObj;
+  else cur.markers.push(markerObj);
+  closeAooModal();
+  renderAooTab();
+}
+
+function deleteAooMarker() {
+  const editIdx = Number(document.getElementById("mEditIdx").value);
+  if (editIdx >= 0) state.aooTabs[state.activeAooIdx].markers.splice(editIdx, 1);
+  closeAooModal();
+  renderAooTab();
+}
+
+async function saveAooTab() {
+  const cur = state.aooTabs[state.activeAooIdx];
+  cur.title = document.getElementById("aooTitleInput").value.trim() || cur.title;
+  cur.side = document.getElementById("aooSideSelect").value;
+  const res = await apiPost({
+    action: "saveAoO",
+    tabIndex: state.activeAooIdx,
+    title: cur.title,
+    side: cur.side,
+    markers: cur.markers,
+    leftList: cur.leftList,
+    rightList: cur.rightList
+  });
+  if (res && res.status === "ok") {
+    renderAooTab();
+    alert("✅ Состав, таймеры и позиции на карте сохранены в облако!");
+  } else {
+    alert("❌ Ошибка сохранения: " + (res ? res.message : ""));
+  }
+}
+
+function saveGasUrl() {
+  const url = document.getElementById("cfgGasUrl").value.trim();
+  localStorage.setItem("rok1858_gas_url", url);
+  GAS_URL = url;
+  alert("✅ URL скрипта сохранён! Нажмите «Обновить» в Базе альянса.");
+  loadServerData();
+}
+
+async function updateServerCodes() {
+  const alliance = document.getElementById("cfgAllianceCode").value.trim();
+  const officer = document.getElementById("cfgOfficerCode").value.trim();
+  if (!alliance || !officer) { alert("Коды не могут быть пустыми!"); return; }
+  const res = await apiPost({ action: "updateCodes", alliance, officer });
+  if (res && res.status === "ok") {
+    state.authCodes = { alliance, officer };
+    alert("✅ Коды доступа успешно обновлены в Google Таблице!");
+  } else {
+    alert("❌ Ошибка обновления кодов: " + (res ? res.message : ""));
+  }
+}
+
+if (GAS_URL) loadServerData();
+</script>
+</body>
+</html>
